@@ -48,19 +48,24 @@ export function createApi(deps) {
       if (!request.path.startsWith(API_PREFIX)) {
         return problem(404, 'NOT_FOUND', 'Unknown endpoint');
       }
-      const path = request.path.slice(API_PREFIX.length) || '/';
-      const match = matchRoute(ROUTES, request.method.toUpperCase(), path);
-      if (!match || ('route' in match && match.route.demoOnly && !deps.config.demoMode)) {
-        return problem(404, 'NOT_FOUND', 'Unknown endpoint');
-      }
-      if ('allowed' in match) {
-        return {
-          ...problem(405, 'METHOD_NOT_ALLOWED', 'Method not allowed'),
-          headers: { 'content-type': 'application/problem+json', allow: match.allowed.join(', ') },
-        };
-      }
-      const { route, params } = match;
+      let routePath = 'unmatched';
       try {
+        const path = request.path.slice(API_PREFIX.length) || '/';
+        const match = matchRoute(ROUTES, request.method.toUpperCase(), path);
+        if (!match || ('route' in match && match.route.demoOnly && !deps.config.demoMode)) {
+          return problem(404, 'NOT_FOUND', 'Unknown endpoint');
+        }
+        if ('allowed' in match) {
+          return {
+            ...problem(405, 'METHOD_NOT_ALLOWED', 'Method not allowed'),
+            headers: {
+              'content-type': 'application/problem+json',
+              allow: match.allowed.join(', '),
+            },
+          };
+        }
+        const { route, params } = match;
+        routePath = route.path;
         return await deps.store.transaction(async () => {
           const now = await resolveNow(deps);
           const user = await resolveUser(deps, request.sessionToken, now);
@@ -85,7 +90,7 @@ export function createApi(deps) {
       } catch (error) {
         if (!(error instanceof ApiError))
           deps.log?.('request_failed', {
-            route: route.path,
+            route: routePath,
             error: error instanceof Error ? error.name : 'unknown',
           });
         return toProblem(error);

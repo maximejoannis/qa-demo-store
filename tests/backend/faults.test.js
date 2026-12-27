@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { faultActive, FAULTS } from '../../src/backend/index.js';
-import { loggedIn, makeDeps, placeOrder, quoteBody } from './harness.js';
+import { address, loggedIn, makeDeps, placeOrder, quoteBody } from './harness.js';
 
 describe('FAULT deliberate defects are scoped to their account', () => {
   it('FAULT-00 registry and global switch', () => {
@@ -50,11 +50,20 @@ describe('FAULT deliberate defects are scoped to their account', () => {
     const first = (await placeOrder(glitch, quoteBody(), {}, 'same-key-0001')).body;
     const second = (await placeOrder(glitch, quoteBody(), {}, 'same-key-0001')).body;
     expect(second.id).not.toBe(first.id);
+    const quote = (await glitch.request('POST', '/quotes', quoteBody())).body;
+    const replay = () =>
+      glitch.request(
+        'POST',
+        '/orders',
+        { quoteId: quote.quoteId, payment: { method: 'pod' }, shippingAddress: address },
+        { 'Idempotency-Key': 'same-key-0003' },
+      );
+    expect((await replay()).body.id).not.toBe((await replay()).body.id);
     const standard = await loggedIn('standard_user', 'demo123', deps);
     const a = (await placeOrder(standard, quoteBody(), {}, 'same-key-0002')).body;
     const b = (await placeOrder(standard, quoteBody(), {}, 'same-key-0002')).body;
     expect(b.id).toBe(a.id);
-    expect(delays).toHaveLength(4);
+    expect(delays).toHaveLength(5);
   });
   it('FAULT-ERR-01 error_user always gets a generic 500 when ordering', async () => {
     const client = await loggedIn('error_user');

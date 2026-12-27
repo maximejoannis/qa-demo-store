@@ -1,7 +1,9 @@
+import { EventEmitter } from 'node:events';
+import { get } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRateLimiter, parseCookies, SESSION_COOKIE } from '../../server/app.js';
 import { createFileStore } from '../../server/file-store.js';
 import { placeOrder } from '../backend/harness.js';
@@ -164,6 +166,73 @@ describe('Node API security', () => {
     expect(lines.length).toBeGreaterThan(0);
     const all = lines.join('\n');
     expect(all).not.toMatch(/standard_user|demo123|wrong-1|[a-f0-9]{64}/);
+  });
+
+  it('SRV-16 SEC-10 abnormal requests get a normalised error and the server keeps running', async () => {
+    const events = [];
+    running = await startServer({ log: (event, data) => events.push([event, data]) });
+    const malformed = await raw('/products/%E0%A4%A');
+    expect(malformed.status).toBe(400);
+    expect((await malformed.json()).code).toBe('BAD_REQUEST');
+
+    const client = httpClient(running.base);
+    await client.request('POST', '/auth/login', {
+      username: 'standard_user',
+      password: 'demo123',
+    });
+    const order = await placeOrder(client, undefined, {
+      payment: { method: 'card', card: 'constructor' },
+    });
+    expect(order).toMatchObject({ status: 422, body: { code: 'INVALID_CARD' } });
+
+    const { port } = running.server.address();
+    const status = await new Promise((resolve, reject) => {
+      get({ host: '127.0.0.1', port, path: '//' }, (response) => {
+        response.resume();
+        resolve(response.statusCode);
+      }).on('error', reject);
+    });
+    expect(status).toBe(400);
+    expect((await raw('/health')).status).toBe(200);
+    expect(events.filter(([event]) => event === 'request_failed')).toEqual([]);
+  });
+
+  it('SRV-17 SEC-10 an unexpected failure answers 500 without details', async () => {
+    const events = [];
+    running = await startServer({ log: (event, data) => events.push([event, data]) });
+    const failure = async (throwing) => {
+      const response = new EventEmitter();
+      Object.assign(response, {
+        headersSent: false,
+        writeHead: vi.fn(throwing),
+        end: vi.fn(),
+        destroy: vi.fn(),
+      });
+      running.server.emit(
+        'request',
+        { method: 'OPTIONS', url: '/', headers: {}, socket: {} },
+        response,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return response;
+    };
+    let calls = 0;
+    const before = await failure(() => {
+      calls += 1;
+      if (calls === 1) throw new Error('secret detail');
+    });
+    expect(before.writeHead).toHaveBeenLastCalledWith(500, expect.any(Object));
+    expect(before.end.mock.calls[0][0]).toContain('INTERNAL_ERROR');
+    expect(before.end.mock.calls[0][0]).not.toContain('secret');
+    const after = await failure(function () {
+      this.headersSent = true;
+      throw 'not an Error';
+    });
+    expect(after.destroy).toHaveBeenCalled();
+    expect(events).toEqual([
+      ['request_failed', { route: 'server', error: 'Error' }],
+      ['request_failed', { route: 'server', error: 'unknown' }],
+    ]);
   });
 
   it('SRV-09 demo routes disappear when demo mode is off', async () => {

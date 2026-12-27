@@ -2,7 +2,7 @@
 
 > Générée par `npm run docs` à partir de `docs/specs/regles-metier.md` et des noms de tests. Ne pas modifier à la main.
 
-85 règles documentées, 85 couvertes par au moins un test.
+88 règles documentées, 88 couvertes par au moins un test.
 
 | Règle | Énoncé | Tests |
 | --- | --- | --- |
@@ -66,18 +66,21 @@
 | `API-ACC-04` | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes et les sessions ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`). | `tests/backend/account-admin.test.js` |
 | `API-ADM-04` | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime devis et sessions expirés ; deux exécutions successives ne suppriment rien de plus. | `tests/backend/account-admin.test.js` |
 | `API-SYS-01` | Les routes `/demo/*` n'existent qu'en mode démo ; hors mode démo, l'horloge réelle est utilisée. | `tests/backend/account-admin.test.js` |
-| `API-SYS-02` | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes. | `tests/backend/account-admin.test.js` |
+| `API-SYS-02` | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes, sans jamais réutiliser un identifiant existant. | `tests/backend/account-admin.test.js` |
 | `SEC-01` | API Node : cookie de session `HttpOnly`, `SameSite=Strict` (`Secure` en HTTPS), jeton jamais exposé dans une réponse. | `tests/server/security.test.js` |
 | `SEC-03` | API Node : toute requête modifiante doit porter l'en-tête `X-Requested-With: qads` (anti-CSRF). | `tests/server/security.test.js` |
 | `SEC-05` | API Node : limitation de débit à 600 requêtes par minute et par IP, 10 tentatives de connexion par minute. | `tests/server/security.test.js` |
 | `SEC-07` | Pas d'IDOR : lecture, annulation, facture et retour d'une commande vérifient le propriétaire. | `tests/server/security.test.js` |
 | `SEC-08` | Les champs inconnus sont refusés (schémas stricts) : un prix envoyé par le client provoque une erreur 400. | `tests/server/security.test.js` |
 | `SEC-09` | Les journaux ne contiennent ni mot de passe, ni jeton, ni identifiant en clair (pseudonymes SHA-256 tronqués). | `tests/server/security.test.js` |
+| `SEC-10` | API Node : une requête anormale reçoit une erreur normalisée et n'arrête jamais le serveur. | `tests/server/security.test.js` |
 | `WEB-SEC-01` | Toute donnée affichée est échappée par défaut (gabarit `html`) ; aucun `innerHTML` en dehors de `mount`. | `tests/ui/core.test.js` |
 | `WEB-I18N-01` | Interface en français par défaut, anglais disponible ; langue détectée (`?lang`, préférence, navigateur) ; dates et montants formatés par `Intl` en heure de Paris. | `tests/ui/core.test.js` |
 | `WEB-CART-01` | Le panier n'affiche que des montants calculés par le serveur (devis), avec ventilation de TVA et estimation de livraison. | `tests/ui/checkout.test.js` |
 | `WEB-CART-03` | Le panier (identifiants et quantités uniquement) est conservé localement 30 jours au plus. | `tests/ui/checkout.test.js` |
 | `WEB-CHK-01` | Commande en 4 étapes : adresse, livraison et avantages (points), paiement (échéancier si éligible), vérification. | `tests/ui/checkout.test.js` |
+| `WEB-CHK-04` | La commande utilise le devis affiché. S'il n'est plus valable (prix modifié, devis expiré), le nouveau total s'affiche et doit être validé à nouveau. | `tests/ui/checkout.test.js` |
+| `WEB-CHK-05` | Envoyer deux fois la commande, par exemple par un double clic, crée une seule commande. | `tests/ui/checkout.test.js` |
 | `WEB-CAT-03` | Comparateur de 3 produits au maximum. | `tests/ui/shopping.test.js` |
 | `WEB-RGPD-01` | Bandeau de consentement : « Tout refuser » aussi visible que « Tout accepter », aucune case pré-cochée, preuve horodatée envoyée au back-end. | `tests/ui/privacy-qa.test.js` |
 | `WEB-RGPD-02` | Les produits consultés récemment ne sont mémorisés qu'avec le consentement « Personnalisation » ; le retrait les efface. | `tests/ui/privacy-qa.test.js` |

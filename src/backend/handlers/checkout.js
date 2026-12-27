@@ -85,7 +85,8 @@ export const checkoutRoutes = [
       }
       const input = parse(OrderRequestSchema, body);
       const idempotencyId = `${user.id}:${key}`;
-      if (!faultActive('FAULT-GLT-02', user, ctx.deps.config)) {
+      const replayCreatesOrder = faultActive('FAULT-GLT-02', user, ctx.deps.config);
+      if (!replayCreatesOrder) {
         const previous = await ctx.store.get(C.idempotency, idempotencyId);
         const existing = previous ? await ctx.store.get(C.orders, previous.orderId) : null;
         if (existing) return ok(orderDto(existing), 200);
@@ -97,7 +98,9 @@ export const checkoutRoutes = [
       if (!record || (record.userId !== null && record.userId !== user.id)) {
         throw new ApiError(404, 'QUOTE_NOT_FOUND', 'Quote not found');
       }
-      if (record.used) throw new ApiError(409, 'QUOTE_ALREADY_USED', 'This quote was already used');
+      if (record.used && !replayCreatesOrder) {
+        throw new ApiError(409, 'QUOTE_ALREADY_USED', 'This quote was already used');
+      }
       if (record.expiresAt <= ctx.now.toISOString()) {
         throw new ApiError(409, 'QUOTE_EXPIRED', 'The quote expired, please review your cart');
       }

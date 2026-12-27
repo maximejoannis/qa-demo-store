@@ -53,7 +53,7 @@ Un reset supprime les sessions : reconnectez-vous ensuite.
 
 ### Identifiants déterministes
 
-`?seed=42` (ou `POST /api/v1/demo/ids {"seed": 42}`) rend les numéros de commande prévisibles ; `?seed=off` revient à l'aléatoire.
+`?seed=42` (ou `POST /api/v1/demo/ids {"seed": 42}`) rend les numéros de commande prévisibles ; `?seed=off` revient à l'aléatoire. Pour retrouver exactement la même suite, partez de données neuves ou réinitialisées : un numéro déjà pris est sauté.
 
 ### Barre d'outils QA
 

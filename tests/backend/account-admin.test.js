@@ -278,6 +278,26 @@ describe('API-SYS demo endpoints and meta', () => {
     });
     expect((await client.request('POST', '/demo/clock', { now: 'tomorrow' })).status).toBe(400);
   });
+  it('API-SYS-02 setting the seed again never reuses an existing identifier', async () => {
+    const client = directClient();
+    await client.init();
+    const start = async (scenario) => {
+      if (scenario) await client.request('POST', '/demo/reset', { scenario });
+      await client.request('POST', '/demo/ids', { seed: 42 });
+    };
+    await start('default');
+    await client.request('POST', '/auth/login', { username: 'standard_user', password: 'demo123' });
+    const ids = [];
+    for (let time = 0; time < 3; time += 1) {
+      await start();
+      ids.push((await placeOrder(client, undefined, {}, `seed-key-000${time}`)).body.id);
+    }
+    expect(ids).toEqual(['ORD-16-000002', 'ORD-16-000003', 'ORD-16-000004']);
+    // A clean data set gives the same sequence again.
+    await start('default');
+    await client.request('POST', '/auth/login', { username: 'standard_user', password: 'demo123' });
+    expect((await placeOrder(client)).body.id).toBe('ORD-16-000002');
+  });
   it('API-SYS-04 reset without body nor previous settings', async () => {
     const client = directClient();
     await client.init();

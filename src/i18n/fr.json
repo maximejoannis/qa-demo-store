@@ -120,6 +120,7 @@
   "checkout.step.payment": "Paiement",
   "checkout.step.review": "Vérification",
   "checkout.title": "Commande",
+  "checkout.totalUpdated": "Le total a été recalculé. Vérifiez-le, puis validez la commande.",
   "common.continueShopping": "Continuer mes achats",
   "common.dismiss": "Fermer la notification",
   "compare.add": "Comparer",

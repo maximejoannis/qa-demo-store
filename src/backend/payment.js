@@ -19,7 +19,7 @@ const TEST_CARDS = {
 export function pay(method, card) {
   if (method === 'pod') return { last4: null };
   const digits = (card ?? '').replace(/[\s-]/g, '');
-  const outcome = TEST_CARDS[digits];
+  const outcome = Object.hasOwn(TEST_CARDS, digits) ? TEST_CARDS[digits] : undefined;
   if (!outcome) throw new ApiError(422, 'INVALID_CARD', 'Use one of the documented test cards');
   if (!outcome.ok) throw new ApiError(outcome.status, outcome.code, outcome.title);
   return { last4: digits.slice(-4) };

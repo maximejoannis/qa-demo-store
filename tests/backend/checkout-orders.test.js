@@ -104,6 +104,13 @@ describe('API-CHK quotes and orders', () => {
       details: { previousTotal: 12979, total: 13179 },
     });
   });
+  it('API-CHK-05 a card number that is an object property name is refused', async () => {
+    const client = await loggedIn();
+    for (const card of ['constructor', 'toString', '__proto__']) {
+      const order = await placeOrder(client, quoteBody(), { payment: { method: 'card', card } });
+      expect(order).toMatchObject({ status: 422, body: { code: 'INVALID_CARD' } });
+    }
+  });
   it('API-CHK-05 installments and payment outcomes', async () => {
     const client = await loggedIn();
     const three = await placeOrder(client, quoteBody(), { installments: 3 }, 'key-00000010');

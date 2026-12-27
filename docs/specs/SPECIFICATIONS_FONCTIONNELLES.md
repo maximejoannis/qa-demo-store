@@ -2,7 +2,7 @@
 
 | Élément                  | Valeur                 |
 | ------------------------ | ---------------------- |
-| Version de l'application | 2.0.1                  |
+| Version de l'application | 2.0.2                  |
 | Commit analysé           | `de8becc` (18/10/2026) |
 | Date                     | 27/12/2026             |
 | Statut                   | Brouillon à valider    |
@@ -763,12 +763,14 @@ Alors l'erreur SHIPPING_NOT_AVAILABLE s'affiche
 
 **Parcours alternatifs et erreurs**
 
-| Cas            | Déclencheur                         | Comportement attendu | Message exact                                                                  | Code d'erreur   |
-| -------------- | ----------------------------------- | -------------------- | ------------------------------------------------------------------------------ | --------------- |
-| Champ manquant | Étape Adresse                       | Étape bloquée        | « Complétez tous les champs obligatoires (code postal de 3 à 12 caractères). » | —               |
-| Devis expiré   | Plus de 15 minutes, par l'API       | Commande refusée     | « Le devis a expiré (15 minutes). Vérifiez votre panier puis recommencez. »    | `QUOTE_EXPIRED` |
-| Prix modifié   | Total différent du devis, par l'API | Commande refusée     | « Les prix ont changé (nouveau total : {total}). Vérifiez votre panier. »      | `PRICE_CHANGED` |
-| Panier vide    | Accès direct                        | État vide            | « Votre panier est vide »                                                      | —               |
+| Cas            | Déclencheur                                      | Comportement attendu                                   | Message exact                                                                  | Code d'erreur   |
+| -------------- | ------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------- |
+| Champ manquant | Étape Adresse                                    | Étape bloquée                                          | « Complétez tous les champs obligatoires (code postal de 3 à 12 caractères). » | —               |
+| Devis expiré   | Plus de 15 minutes entre le devis et la commande | Aucune commande. Un nouveau devis s'affiche, à valider | « Le devis a expiré (15 minutes). Vérifiez votre panier puis recommencez. »    | `QUOTE_EXPIRED` |
+| Prix modifié   | Total différent du devis affiché                 | Aucune commande. Le nouveau total s'affiche, à valider | « Les prix ont changé (nouveau total : {total}). Vérifiez votre panier. »      | `PRICE_CHANGED` |
+| Total absent   | Le devis n'avait pas pu être calculé             | Aucune commande. Le total s'affiche, à valider         | « Le total a été recalculé. Vérifiez-le, puis validez la commande. »           | —               |
+| Double clic    | Deux envois de la même commande                  | Une seule commande, confirmation affichée              | « Commande {id} confirmée. »                                                   | —               |
+| Panier vide    | Accès direct                                     | État vide                                              | « Votre panier est vide »                                                      | —               |
 
 **Champs**
 
@@ -783,14 +785,16 @@ Alors l'erreur SHIPPING_NOT_AVAILABLE s'affiche
 
 **Règles de gestion**
 
-| ID           | Règle                                                                                                           | Source                                               | Preuve    |
-| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | --------- |
-| `WEB-CHK-01` | La commande a 4 étapes. « Retour » revient à la précédente sans perdre la saisie déjà validée                   | `src/ui/app.js`, `checkoutStep`                      | [Vérifié] |
-| `WEB-CHK-02` | Une adresse incomplète ou une carte refusée bloque la commande avec un message                                  | `src/ui/app.js`, `checkoutStep`                      | [Vérifié] |
-| `WEB-CHK-03` | Une commande sans article affiche l'état vide. Un devis expiré affiche son message                              | `src/ui/views/checkout.js`, `checkoutView`           | [Vérifié] |
-| `API-CHK-03` | Un devis dure 15 minutes et sert une fois. Rejouer une commande avec la même clé renvoie la commande déjà créée | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
-| `API-CHK-04` | Le back-end recalcule le total à la commande et refuse si le montant a changé                                   | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
-| `RG-CMD-01`  | La commande réserve aussitôt le stock et consomme les points choisis                                            | `src/backend/services.js`, `createOrder`             | [Vérifié] |
+| ID           | Règle                                                                                                                                | Source                                               | Preuve    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | --------- |
+| `WEB-CHK-01` | La commande a 4 étapes. « Retour » revient à la précédente sans perdre la saisie déjà validée                                        | `src/ui/app.js`, `checkoutStep`                      | [Vérifié] |
+| `WEB-CHK-02` | Une adresse incomplète ou une carte refusée bloque la commande avec un message                                                       | `src/ui/app.js`, `checkoutStep`                      | [Vérifié] |
+| `WEB-CHK-03` | Une commande sans article affiche l'état vide. Un devis expiré affiche son message                                                   | `src/ui/views/checkout.js`, `checkoutView`           | [Vérifié] |
+| `WEB-CHK-04` | L'interface commande avec le devis affiché. S'il n'est plus valable, elle affiche le nouveau total et attend une nouvelle validation | `src/ui/app.js`, `placeOrder`                        | [Vérifié] |
+| `WEB-CHK-05` | Envoyer deux fois la commande crée une seule commande                                                                                | `src/ui/app.js`, `refreshQuote`                      | [Vérifié] |
+| `API-CHK-03` | Un devis dure 15 minutes et sert une fois. Rejouer une commande avec la même clé renvoie la commande déjà créée                      | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
+| `API-CHK-04` | Le back-end recalcule le total à la commande et refuse si le montant a changé                                                        | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
+| `RG-CMD-01`  | La commande réserve aussitôt le stock et consomme les points choisis                                                                 | `src/backend/services.js`, `createOrder`             | [Vérifié] |
 
 **Critères d'acceptation**
 
@@ -815,6 +819,22 @@ Alors la réponse est 409 QUOTE_EXPIRED
 Étant donné un devis de 37,80 €
 Quand le prix du produit change, puis que je commande avec ce devis
 Alors la réponse est 409 PRICE_CHANGED
+
+# CA-CMD-07 (WEB-CHK-04)
+Étant donné un total de 37,80 € affiché à l'étape Vérification
+Quand le prix passe à 99,90 € et que je clique sur « Commander »
+Alors le message des prix modifiés et le total 99,90 € s'affichent
+Et aucune commande n'est créée avant un nouveau clic
+
+# CA-CMD-08 (WEB-CHK-05)
+Étant donné l'étape Vérification
+Quand je double-clique sur « Commander »
+Alors une seule commande est créée
+
+# CA-CMD-09 (WEB-CHK-01)
+Étant donné une adresse en Allemagne à l'étape 1
+Quand j'arrive à l'étape Livraison
+Alors le pays affiché est « Allemagne »
 ```
 
 **Sélecteurs de test** : `checkout-step-{id}`, `checkout-address`, `checkout-field-{id}`, `checkout-next`, `checkout-back`, `loyalty-redeem`, `place-order`, `order-confirmation`, `order-number`
@@ -1901,7 +1921,7 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
 | Clé                                      | Texte                                                                                  | Condition d'affichage                                                               |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `error.VALIDATION_ERROR`                 | Certains champs sont invalides. Corrigez-les puis réessayez.                           | Champ absent, invalide ou inconnu                                                   |
-| `error.BAD_REQUEST`                      | Requête invalide.                                                                      | Corps JSON illisible                                                                |
+| `error.BAD_REQUEST`                      | Requête invalide.                                                                      | Corps JSON illisible ou adresse mal encodée                                         |
 | `error.INVALID_PERIOD`                   | La date de début doit précéder la date de fin.                                         | Date de début après la date de fin                                                  |
 | `error.IDEMPOTENCY_KEY_REQUIRED`         | Requête incomplète. Rechargez la page puis réessayez.                                  | En-tête `Idempotency-Key` absent ou invalide (8 à 80 lettres, chiffres, `_` ou `-`) |
 | `error.INVALID_LINES`                    | Le panier doit contenir entre 1 et 50 lignes.                                          | Panier vide, trop long ou avec un doublon                                           |
@@ -1960,6 +1980,7 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
 | `cart.invalidQuantity`             | Saisissez une quantité entière entre 0 et 20.                                | Quantité décimale, négative ou au-dessus de 20 |
 | `cart.notEnoughStock`              | Stock insuffisant pour {name}.                                               | Ajout au-dessus du stock ou de 20 unités       |
 | `checkout.missing`                 | Complétez tous les champs obligatoires (code postal de 3 à 12 caractères).   | Étape Adresse incomplète                       |
+| `checkout.totalUpdated`            | Le total a été recalculé. Vérifiez-le, puis validez la commande.             | Total absent au moment de commander            |
 | `compare.full`                     | Vous pouvez comparer {max} produits au maximum.                              | Quatrième produit                              |
 | `wishlist.signIn`                  | Connectez-vous pour enregistrer des favoris.                                 | Visiteur qui clique sur ♡                      |
 | `product.alertLogin`               | Connectez-vous pour être prévenu(e) du retour en stock.                      | Visiteur sur un produit en rupture             |

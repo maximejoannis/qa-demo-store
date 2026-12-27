@@ -73,6 +73,7 @@ function readBody(request) {
  */
 export async function createQadsServer(options) {
   const allowed = new Set(options.allowedOrigins ?? []);
+  const log = options.log ?? ((event, data) => console.error(JSON.stringify({ event, ...data })));
   const api = createApi({
     store: options.store,
     crypto: createWebCryptoPort({ iterations: options.iterations ?? 100_000 }),
@@ -84,13 +85,13 @@ export async function createQadsServer(options) {
     },
     realNow: options.realNow ?? (() => new Date()),
     ...(options.sleep ? { sleep: options.sleep } : {}),
-    log: options.log ?? ((event, data) => console.error(JSON.stringify({ event, ...data }))),
+    log,
   });
   await api.init();
   const loginLimiter = createRateLimiter({ limit: options.loginLimit ?? 10, windowMs: 60_000 });
   const globalLimiter = createRateLimiter({ limit: options.globalLimit ?? 600, windowMs: 60_000 });
 
-  return createServer(async (request, response) => {
+  const handle = async (request, response) => {
     const origin = request.headers.origin;
     const headers = { ...SECURITY_HEADERS };
     if (origin && allowed.has(origin)) {
@@ -115,7 +116,12 @@ export async function createQadsServer(options) {
     };
 
     const method = (request.method ?? 'GET').toUpperCase();
-    const url = new URL(request.url ?? '/', 'http://localhost');
+    const target = request.url ?? '/';
+    if (!URL.canParse(target, 'http://localhost')) {
+      send(400, problemBody(400, 'BAD_REQUEST', 'The request was rejected'));
+      return;
+    }
+    const url = new URL(target, 'http://localhost');
     const ip = request.socket.remoteAddress ?? 'unknown';
 
     if (origin && !allowed.has(origin)) {
@@ -181,5 +187,25 @@ export async function createQadsServer(options) {
     }
     delete extra['content-type'];
     send(result.status, result.body, extra);
+  };
+
+  return createServer((request, response) => {
+    // Last safety net: whatever goes wrong with one request, the server keeps running.
+    handle(request, response).catch((error) => {
+      log('request_failed', {
+        route: 'server',
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+      if (response.headersSent) response.destroy();
+      else {
+        response.writeHead(500, {
+          ...SECURITY_HEADERS,
+          'content-type': 'application/problem+json',
+        });
+        response.end(
+          JSON.stringify(problemBody(500, 'INTERNAL_ERROR', 'An unexpected error occurred')),
+        );
+      }
+    });
   });
 }
