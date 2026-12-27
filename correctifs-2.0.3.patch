@@ -1,0 +1,1692 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 4251db4..4b476b4 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,26 @@
+ # Changelog
+ 
++## 2.0.3 — 2026-12-27
++
++Corrige l'écart majeur EC-37 et les 8 écarts moyens EC-06 à EC-13 de `docs/specs/ECARTS_ET_QUESTIONS.md`. Aucun `data-testid`, aucune route et aucun code d'erreur ne change.
++
++### Corrigé
++
++- **EC-37** : dans la commande, un double clic avance d'une seule étape. Il ne valide plus un écran que le client n'a pas vu.
++- **EC-06** : deux onglets partagent les mêmes données et le même panier au lieu de s'écraser.
++- **EC-07** : supprimer un compte efface aussi ses devis et ses clés d'idempotence. La purge nettoie les clés laissées par les anciennes suppressions.
++- **EC-08** : la facture et les avis utilisent la date de Paris, même entre minuit et 2 h.
++- **EC-09** : « Aller au contenu » déplace le focus vers le contenu, sans changer de page.
++- **EC-10** : une adresse mal encodée (`#/%`) affiche « Page introuvable ».
++- **EC-11** : le message nomme les champs à corriger. Chaque champ fautif est marqué, avec son format attendu. L'étape Adresse applique les mêmes règles que l'API.
++- **EC-12** : un message disparaît au changement de page, sauf s'il annonce la nouvelle page.
++- **EC-13** : contrastes d'au moins 4,5:1 pour le badge de promotion (thème sombre) et les textes de la page Fidélité.
++
++### À savoir pour les tests automatisés
++
++- Deux textes changent. « Certains champs sont invalides. » et « Complétez tous les champs obligatoires. » sont maintenant suivis des champs à corriger.
++- Un message lu après un changement de page n'est plus affiché. Vérifiez-le avant de naviguer.
++
+ ## 2.0.2 — 2026-12-27
+ 
+ Corrige les 5 écarts majeurs EC-01 à EC-05 de `docs/specs/ECARTS_ET_QUESTIONS.md`. Aucun `data-testid`, aucune route et aucun code d'erreur ne change.
+diff --git a/README.md b/README.md
+index 9707a66..245da60 100644
+--- a/README.md
++++ b/README.md
+@@ -6,10 +6,10 @@
+ 
+ [![CI](https://github.com/maximejoannis/qa-demo-store/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maximejoannis/qa-demo-store/actions/workflows/ci.yml)
+ [![Site](https://img.shields.io/website?url=https%3A%2F%2Fmaximejoannis.github.io%2Fqa-demo-store%2F&label=site&up_message=en%20ligne&down_message=hors%20ligne)](https://maximejoannis.github.io/qa-demo-store/)
+-[![Version](https://img.shields.io/badge/version-2.0.2-2563eb)](CHANGELOG.md)
+-[![Tests](https://img.shields.io/badge/tests-231%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
++[![Version](https://img.shields.io/badge/version-2.0.3-2563eb)](CHANGELOG.md)
++[![Tests](https://img.shields.io/badge/tests-240%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
+ [![Couverture](https://img.shields.io/badge/couverture-99%2C9%20%25-brightgreen)](#-qualité-et-tests)
+-[![Traçabilité](https://img.shields.io/badge/r%C3%A8gles%20m%C3%A9tier-88%2F88%20test%C3%A9es-brightgreen)](docs/tracabilite.md)
++[![Traçabilité](https://img.shields.io/badge/r%C3%A8gles%20m%C3%A9tier-94%2F94%20test%C3%A9es-brightgreen)](docs/tracabilite.md)
+ 
+ [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla%20ES%20modules-F7DF1E?logo=javascript&logoColor=black)](src)
+ [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](index.html)
+@@ -309,18 +309,18 @@ Principes : les montants ne sont **jamais** calculés par l'interface, les champ
+ | Suite     | Dossier           |   Tests | Ce qui est vérifié                                                   |
+ | --------- | ----------------- | ------: | -------------------------------------------------------------------- |
+ | Moteur    | `tests/engine/`   |      76 | Règles de calcul, exemples chiffrés, propriétés (fast-check)         |
+-| Back-end  | `tests/backend/`  |      51 | Routes, validation, sessions, défauts volontaires, stockage          |
++| Back-end  | `tests/backend/`  |      55 | Routes, validation, sessions, défauts volontaires, stockage          |
+ | Contrat   | `tests/contract/` |      27 | Mêmes réponses sur les 3 adaptateurs (direct, page, HTTP)            |
+ | Serveur   | `tests/server/`   |      17 | Cookies, CSRF, CORS, limitation de débit, IDOR, taille des requêtes  |
+-| Interface | `tests/ui/`       |      60 | Parcours dans jsdom, accessibilité (axe-core), contrastes, démarrage |
+-| **Total** |                   | **231** |                                                                      |
++| Interface | `tests/ui/`       |      65 | Parcours dans jsdom, accessibilité (axe-core), contrastes, démarrage |
++| **Total** |                   | **240** |                                                                      |
+ 
+ | Indicateur                 | Seuil imposé             | Mesuré                        |
+ | -------------------------- | ------------------------ | ----------------------------- |
+ | Couverture, chaque fichier | ≥ 80 %                   | ✅                            |
+ | Couverture du moteur       | ≥ 95 % (branches ≥ 90 %) | ✅                            |
+ | Couverture globale         | —                        | 99,9 % lignes · 96 % branches |
+-| Règles métier testées      | 100 %                    | 88 / 88                       |
++| Règles métier testées      | 100 %                    | 94 / 94                       |
+ 
+ L'interface est **incluse** dans la mesure de couverture. La CI GitHub Actions lance à chaque push : format, lint, tests avec couverture, contrôle de traçabilité et build. Elle déploie sur GitHub Pages depuis `main`.
+ 
+diff --git a/docs/specs/ECARTS_ET_QUESTIONS.md b/docs/specs/ECARTS_ET_QUESTIONS.md
+index b9fd21b..2af0764 100644
+--- a/docs/specs/ECARTS_ET_QUESTIONS.md
++++ b/docs/specs/ECARTS_ET_QUESTIONS.md
+@@ -2,7 +2,7 @@
+ 
+ | Élément                  | Valeur                 |
+ | ------------------------ | ---------------------- |
+-| Version de l'application | 2.0.2                  |
++| Version de l'application | 2.0.3                  |
+ | Commit analysé           | `de8becc` (18/10/2026) |
+ | Date                     | 27/12/2026             |
+ | Statut                   | Brouillon à valider    |
+@@ -34,14 +34,14 @@ La colonne « Décision » attend votre choix : corriger, ou garder pour l'entra
+ | EC-03 | Prix modifié avant la commande                | `API-CHK-04` : la commande est refusée si le total a changé           | L'interface demande un nouveau devis juste avant de commander. Le client voit 37,80 € et la commande est créée à 99,90 €, sans avertissement                                                                                                                    | Exécution avec deux navigateurs et l'API Node. `placeOrder` dans `src/ui/app.js`                                                            | Majeure | **Corrigé en 2.0.2** |
+ | EC-04 | Graine et rechargement de la page             | `?seed=42` : numéros de commande prévisibles                          | Recharger la page remet le compteur à zéro. Une commande peut alors recevoir le numéro d'une ancienne et la remplacer : 3 commandes passées, 2 visibles, 3 factures numérotées                                                                                  | Exécution : `ORD-16-000005` créée deux fois. `start` dans `src/ui/app.js`, `systemRoutes` dans `src/backend/handlers/system.js`             | Majeure | **Corrigé en 2.0.2** |
+ | EC-05 | Pays affiché à l'étape Livraison              | L'étape 2 affiche le pays de livraison                                | Adresse en Allemagne à l'étape 1 : l'étape 2 affiche « France », alors que le tarif calculé est celui de l'Allemagne (9,90 €)                                                                                                                                   | Exécution. `deliveryChoice` dans `src/ui/views/checkout.js`                                                                                 | Majeure | **Corrigé en 2.0.2** |
+-| EC-06 | Deux onglets ouverts                          | Données gardées dans le navigateur                                    | Dans la page, chaque onglet a sa propre copie. Le dernier qui enregistre efface les changements de l'autre                                                                                                                                                      | Exécution : favori ajouté dans chaque onglet, un seul reste. `createBrowserStore` dans `src/backend/local-backend.js`                       | Moyenne | À décider            |
+-| EC-07 | Traces après suppression du compte            | `API-ACC-04` : compte, favoris, points, alertes et sessions supprimés | L'identifiant du client reste en clair dans les clés d'idempotence, que la purge ne supprime jamais, et dans les devis jusqu'à la purge                                                                                                                         | Lecture de `data/db.json` après suppression. `eraseUser` dans `src/backend/handlers/account.js`                                             | Moyenne | À décider            |
+-| EC-08 | Date de facture et d'avis après minuit        | `ENG-TIME-01` : toutes les dates métier sont en heure de Paris        | Commande passée le 1er juillet à 00:30 : la commande affiche le 1er juillet, la facture et l'avis le 30 juin                                                                                                                                                    | Exécution avec l'horloge figée. `orderRoutes` dans `src/backend/handlers/orders.js`, `catalogRoutes` dans `src/backend/handlers/catalog.js` | Moyenne | À décider            |
+-| EC-09 | Lien « Aller au contenu »                     | README : navigation au clavier, lien d'évitement                      | Le lien change l'adresse en `#main` et affiche « Page introuvable »                                                                                                                                                                                             | Exécution. `layout` dans `src/ui/views/layout.js`, `parseHash` dans `src/ui/core/router.js`                                                 | Moyenne | À décider            |
+-| EC-10 | Adresse mal encodée dans l'interface          | Rapport v2 : jamais de page blanche, un message utile                 | `#/%` affiche « L'application n'a pas pu démarrer » et propose d'effacer les données locales, alors que seule l'adresse est en cause                                                                                                                            | Exécution. `parseHash` dans `src/ui/core/router.js`                                                                                         | Moyenne | À décider            |
+-| EC-11 | Champ invalide non indiqué                    | Le message demande de corriger les champs                             | « Certains champs sont invalides » ne dit pas lequel, alors que l'API le précise. Une adresse de 2 caractères passe l'étape 1, puis bloque la commande à l'étape 4                                                                                              | Deux exécutions. `problemText` dans `src/ui/views/components.js`, `checkoutStep` dans `src/ui/app.js`                                       | Moyenne | À décider            |
+-| EC-12 | Message qui reste affiché                     | Un message informe sur l'action en cours                              | Un message, même d'erreur, reste affiché sur les pages suivantes. « Ce produit n'existe pas » s'affiche encore dans le panier                                                                                                                                   | Exécution. `navigate` dans `src/ui/app.js`                                                                                                  | Moyenne | À décider            |
+-| EC-13 | Contrastes insuffisants                       | README : contrastes vérifiés, WCAG 2.2 AA                             | Thème sombre : badge de promotion à 1,89:1. Thème clair : textes secondaires de la page Fidélité à 4,39:1. Le minimum est 4,5:1                                                                                                                                 | Analyse axe-core dans Chromium. `src/styles/main.css`                                                                                       | Moyenne | À décider            |
++| EC-06 | Deux onglets ouverts                          | Données gardées dans le navigateur                                    | Dans la page, chaque onglet a sa propre copie. Le dernier qui enregistre efface les changements de l'autre                                                                                                                                                      | Exécution : favori ajouté dans chaque onglet, un seul reste. `createBrowserStore` dans `src/backend/local-backend.js`                       | Moyenne | **Corrigé en 2.0.3** |
++| EC-07 | Traces après suppression du compte            | `API-ACC-04` : compte, favoris, points, alertes et sessions supprimés | L'identifiant du client reste en clair dans les clés d'idempotence, que la purge ne supprime jamais, et dans les devis jusqu'à la purge                                                                                                                         | Lecture de `data/db.json` après suppression. `eraseUser` dans `src/backend/handlers/account.js`                                             | Moyenne | **Corrigé en 2.0.3** |
++| EC-08 | Date de facture et d'avis après minuit        | `ENG-TIME-01` : toutes les dates métier sont en heure de Paris        | Commande passée le 1er juillet à 00:30 : la commande affiche le 1er juillet, la facture et l'avis le 30 juin                                                                                                                                                    | Exécution avec l'horloge figée. `orderRoutes` dans `src/backend/handlers/orders.js`, `catalogRoutes` dans `src/backend/handlers/catalog.js` | Moyenne | **Corrigé en 2.0.3** |
++| EC-09 | Lien « Aller au contenu »                     | README : navigation au clavier, lien d'évitement                      | Le lien change l'adresse en `#main` et affiche « Page introuvable »                                                                                                                                                                                             | Exécution. `layout` dans `src/ui/views/layout.js`, `parseHash` dans `src/ui/core/router.js`                                                 | Moyenne | **Corrigé en 2.0.3** |
++| EC-10 | Adresse mal encodée dans l'interface          | Rapport v2 : jamais de page blanche, un message utile                 | `#/%` affiche « L'application n'a pas pu démarrer » et propose d'effacer les données locales, alors que seule l'adresse est en cause                                                                                                                            | Exécution. `parseHash` dans `src/ui/core/router.js`                                                                                         | Moyenne | **Corrigé en 2.0.3** |
++| EC-11 | Champ invalide non indiqué                    | Le message demande de corriger les champs                             | « Certains champs sont invalides » ne dit pas lequel, alors que l'API le précise. Une adresse de 2 caractères passe l'étape 1, puis bloque la commande à l'étape 4                                                                                              | Deux exécutions. `problemText` dans `src/ui/views/components.js`, `checkoutStep` dans `src/ui/app.js`                                       | Moyenne | **Corrigé en 2.0.3** |
++| EC-12 | Message qui reste affiché                     | Un message informe sur l'action en cours                              | Un message, même d'erreur, reste affiché sur les pages suivantes. « Ce produit n'existe pas » s'affiche encore dans le panier                                                                                                                                   | Exécution. `navigate` dans `src/ui/app.js`                                                                                                  | Moyenne | **Corrigé en 2.0.3** |
++| EC-13 | Contrastes insuffisants                       | README : contrastes vérifiés, WCAG 2.2 AA                             | Thème sombre : badge de promotion à 1,89:1. Thème clair : textes secondaires de la page Fidélité à 4,39:1. Le minimum est 4,5:1                                                                                                                                 | Analyse axe-core dans Chromium. `src/styles/main.css`                                                                                       | Moyenne | **Corrigé en 2.0.3** |
+ | EC-14 | Titre d'onglet et titre de page               | README : WCAG 2.2 AA                                                  | L'onglet affiche « QA Demo Store » sur toutes les vues. Les pages introuvables, refusées ou en erreur n'ont pas de titre de niveau 1                                                                                                                            | Exécution. `index.html`, `emptyState` dans `src/ui/views/components.js`                                                                     | Mineure | À décider            |
+ | EC-15 | Délais affichés dans la liste de livraison    | `ENG-SHIP-03` : 5 à 8 jours ouvrés dans l'UE, 8 à 15 dans le monde    | La liste indique toujours « Standard (3 à 5 jours ouvrés) » et « Express (1 à 2 jours ouvrés) », quel que soit le pays. L'estimation sous la liste est juste                                                                                                    | Exécution. `shipping.standard` dans `src/i18n/fr.json`                                                                                      | Mineure | À décider            |
+ | EC-16 | Badges de stock figés                         | Le badge décrit le produit                                            | Après un réassort, le produit 9 affiche à la fois « Épuisé » et « En stock ». Le badge vient des données de départ                                                                                                                                              | Exécution. `productCard` dans `src/ui/views/components.js`                                                                                  | Mineure | À décider            |
+@@ -65,7 +65,7 @@ La colonne « Décision » attend votre choix : corriger, ou garder pour l'entra
+ | EC-34 | Compte inactif « anonymisé »                  | `ENG-PRIV-01` : compte inactif anonymisé                              | Le compte est supprimé, et non anonymisé. Ce sont ses commandes qui sont détachées                                                                                                                                                                              | Exécution du scénario `rgpd-expired`. `purge` dans `src/backend/handlers/admin.js`                                                          | Faible  | À décider            |
+ | EC-35 | Statuts HTTP de l'OpenAPI                     | `openapi.json` : 200 pour la déconnexion et la suppression du compte  | L'API renvoie 204                                                                                                                                                                                                                                               | Exécution pour la suppression, lecture pour la déconnexion. `authRoutes`, `accountRoutes`                                                   | Faible  | À décider            |
+ | EC-36 | Devis d'un visiteur                           | `API-CHK-03` : un devis n'est utilisable que par son auteur           | Un devis créé sans compte peut servir à n'importe quel client connecté. Le total est recalculé pour ce client                                                                                                                                                   | Exécution contre l'API Node. `checkoutRoutes` dans `src/backend/handlers/checkout.js`                                                       | Faible  | À décider            |
+-| EC-37 | Double clic sur « Continuer », étape Paiement | `WEB-CHK-01` : l'étape 4 permet de vérifier avant de commander        | Le second clic tombe sur « Commander » : la commande est créée sans que le client ait vu la vérification                                                                                                                                                        | Exécution, constatée pendant la correction de EC-02. `checkoutStep` dans `src/ui/app.js`                                                    | Majeure | À décider            |
++| EC-37 | Double clic sur « Continuer », étape Paiement | `WEB-CHK-01` : l'étape 4 permet de vérifier avant de commander        | Le second clic tombe sur « Commander » : la commande est créée sans que le client ait vu la vérification                                                                                                                                                        | Exécution, constatée pendant la correction de EC-02. `checkoutStep` dans `src/ui/app.js`                                                    | Majeure | **Corrigé en 2.0.3** |
+ 
+ Définitions : **Majeure**, une commande ou le service est faux ou perdu. **Moyenne**, l'utilisateur est gêné ou trompé. **Mineure**, l'effet est limité. **Faible**, l'effet est technique ou documentaire.
+ 
+@@ -113,15 +113,15 @@ Définitions : **Majeure**, une commande ou le service est faux ou perdu. **Moye
+ 
+ ## 3. Verdict sur les pistes de départ
+ 
+-| Piste                                  | Verdict                                                                                                                      | Suite               |
+-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+-| 1. Règles testées mais non documentées | **Confirmée**                                                                                                                | EC-27               |
+-| 2. Versions différentes                | **Confirmée**                                                                                                                | EC-28               |
+-| 3. Dependabot                          | **Confirmée**                                                                                                                | EC-29               |
+-| 4. Dépendances de développement        | **Confirmée**                                                                                                                | EC-30               |
+-| 5. Conformité WCAG 2.2 AA              | **Partiellement infirmée** : axe-core dans Chromium trouve des contrastes insuffisants, et le lien d'évitement ne marche pas | EC-09, EC-13, EC-14 |
+-| 6. Chiffres du rapport                 | **Confirmée**                                                                                                                | EC-31               |
+-| 7. Firefox, Safari, Windows, mutation  | **Non vérifiable ici** : seul Chromium sous Linux a été utilisé                                                              | Section 4           |
++| Piste                                  | Verdict                                                                                                                         | Suite               |
++| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
++| 1. Règles testées mais non documentées | **Confirmée**                                                                                                                   | EC-27               |
++| 2. Versions différentes                | **Confirmée**                                                                                                                   | EC-28               |
++| 3. Dependabot                          | **Confirmée**                                                                                                                   | EC-29               |
++| 4. Dépendances de développement        | **Confirmée**                                                                                                                   | EC-30               |
++| 5. Conformité WCAG 2.2 AA              | **Partiellement infirmée** en 2.0.1 : contrastes insuffisants et lien d'évitement sans effet, corrigés en 2.0.3. Il reste EC-14 | EC-09, EC-13, EC-14 |
++| 6. Chiffres du rapport                 | **Confirmée**                                                                                                                   | EC-31               |
++| 7. Firefox, Safari, Windows, mutation  | **Non vérifiable ici** : seul Chromium sous Linux a été utilisé                                                                 | Section 4           |
+ 
+ ## 4. Points non vérifiés
+ 
+@@ -140,51 +140,51 @@ La matrice règle → tests, générée par le dépôt, est dans [tracabilite.md
+ 
+ ### 5.1 Exigences fonctionnelles
+ 
+-| Exigence           | Règles                                                                                                                                                                           | Critères d'acceptation                                                      | Fichiers source                                                                                                                                                            | Tests existants                                                                                                                                                              | `data-testid`                                                                                                                                                                                                                 |
+-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+-| EF-CAT-01          | `ENG-CAT-01`, `ENG-CAT-02`, `ENG-CAT-03`, `ENG-CAT-04`, `ENG-CAT-05`, `API-CAT-01`, `API-CAT-02`, `WEB-CAT-01`, `WEB-CAT-02`                                                     | CA-CAT-01, CA-CAT-02, CA-CAT-03                                             | `src/engine/catalog.js`, `src/backend/handlers/catalog.js`, `src/ui/views/catalog.js`, `src/ui/app.js`                                                                     | `tests/engine/catalog.test.js`<br>`tests/backend/auth-catalog.test.js` : API-CAT<br>`tests/ui/shopping.test.js` : WEB-CAT                                                    | `search-input`, `search-submit`, `category-filter`, `filter-min`, `filter-max`, `filter-rating`, `filter-in-stock`, `sort-select`, `per-page-select`, `reset-filters`, `product-card-{id}`, `product-price-{id}`, `page-{id}` |
+-| EF-PROD-01         | `WEB-PDP-01`, `WEB-PDP-03`, `RG-PROD-01`                                                                                                                                         | CA-PROD-01, CA-PROD-02, CA-PROD-03                                          | `src/ui/views/catalog.js`, `src/ui/app.js`                                                                                                                                 | `tests/ui/shopping.test.js` : WEB-PDP                                                                                                                                        | `detail-title`, `detail-qty`, `detail-add-cart`, `installments-simulator`, `installment-{id}`                                                                                                                                 |
+-| EF-PROD-02         | `API-CAT-03`                                                                                                                                                                     | CA-PROD-04, CA-PROD-05, CA-PROD-06                                          | `src/backend/handlers/catalog.js`                                                                                                                                          | `tests/backend/auth-catalog.test.js` : API-CAT-03<br>`tests/ui/shopping.test.js` : WEB-PDP-01                                                                                | `review-form`, `review-submit`, `review-{id}`                                                                                                                                                                                 |
+-| EF-PROD-03         | `API-CAT-04`, `WEB-PDP-02`                                                                                                                                                       | CA-PROD-07, CA-PROD-08                                                      | `src/backend/handlers/catalog.js`, `src/ui/views/catalog.js`                                                                                                               | `tests/backend/auth-catalog.test.js` : API-CAT-04<br>`tests/ui/shopping.test.js` : WEB-PDP-02                                                                                | `detail-stock-alert`                                                                                                                                                                                                          |
+-| EF-PROD-04         | `WEB-RGPD-02`, `RG-PROD-02`                                                                                                                                                      | CA-PROD-09, CA-PROD-10                                                      | `src/ui/app.js`                                                                                                                                                            | `tests/ui/privacy-qa.test.js` : WEB-RGPD-02                                                                                                                                  | `recently-viewed`                                                                                                                                                                                                             |
+-| EF-FAV-01          | `WEB-CAT-04`, `API-CAT-05`, `RG-FAV-01`                                                                                                                                          | CA-FAV-01, CA-FAV-02                                                        | `src/ui/app.js`, `src/backend/handlers/catalog.js`                                                                                                                         | `tests/ui/shopping.test.js` : WEB-CAT-04<br>`tests/backend/auth-catalog.test.js` : API-CAT-05                                                                                | `product-add-wishlist-{id}`, `wishlist-move-{id}`                                                                                                                                                                             |
+-| EF-COMP-01         | `WEB-CAT-03`, `RG-COMP-01`                                                                                                                                                       | CA-COMP-01, CA-COMP-02                                                      | `src/ui/app.js`                                                                                                                                                            | `tests/ui/shopping.test.js` : WEB-CAT-03                                                                                                                                     | `product-compare-{id}`, `compare-table`, `compare-remove-{id}`                                                                                                                                                                |
+-| EF-PANIER-01       | `ENG-QUOTE-01`, `WEB-CART-02`, `WEB-CART-03`, `WEB-CART-04`                                                                                                                      | CA-PANIER-01, CA-PANIER-02, CA-PANIER-03                                    | `src/engine/quote.js`, `src/ui/app.js`, `src/ui/state.js`                                                                                                                  | `tests/engine/quote.test.js` : ENG-QUOTE-01<br>`tests/ui/checkout.test.js` : WEB-CART                                                                                        | `cart-badge`, `cart-item-{id}`, `cart-qty-{id}`, `cart-remove-{id}`, `checkout-link`                                                                                                                                          |
+-| EF-PANIER-02       | `ENG-DISC-01`, `ENG-DISC-02`, `ENG-DISC-03`, `ENG-DISC-04`, `ENG-DISC-05`, `ENG-DISC-06`                                                                                         | CA-PANIER-04, CA-PANIER-05, CA-PANIER-06                                    | `src/engine/coupons.js`, `src/engine/quote.js`                                                                                                                             | `tests/engine/quote.test.js` : ENG-DISC<br>`tests/engine/shipping-coupons-loyalty.test.js` : ENG-DISC-01                                                                     | `coupon-input`, `coupon-apply`, `coupon-remove`, `summary-{id}`                                                                                                                                                               |
+-| EF-PANIER-03       | `ENG-SHIP-01`, `ENG-SHIP-02`, `ENG-SHIP-03`, `ENG-SHIP-04`, `ENG-VAT-01`, `ENG-VAT-02`, `ENG-VAT-03`, `ENG-MONEY-01`, `ENG-MONEY-02`, `ENG-TIME-01`, `API-CHK-01`, `WEB-CART-01` | CA-PANIER-07, CA-PANIER-08, CA-PANIER-09, CA-PANIER-10                      | `src/engine/shipping.js`, `src/engine/quote.js`, `src/engine/time.js`, `src/engine/rules.js`, `src/engine/money.js`, `src/backend/services.js`, `src/ui/views/checkout.js` | `tests/engine/quote.test.js`<br>`tests/engine/shipping-coupons-loyalty.test.js` : ENG-SHIP<br>`tests/engine/invariants.test.js`<br>`tests/ui/checkout.test.js` : WEB-CART-01 | `shipping-method`, `shipping-country`, `delivery-estimate`, `summary-{id}`, `vat-{id}`, `cart-total`                                                                                                                          |
+-| EF-CMD-01          | `WEB-CHK-01`, `WEB-CHK-02`, `WEB-CHK-03`, `WEB-CHK-04`, `WEB-CHK-05`, `API-CHK-03`, `API-CHK-04`, `RG-CMD-01`                                                                    | CA-CMD-01, CA-CMD-02, CA-CMD-03, CA-CMD-04, CA-CMD-07, CA-CMD-08, CA-CMD-09 | `src/ui/app.js`, `src/ui/views/checkout.js`, `src/backend/handlers/checkout.js`, `src/backend/services.js`                                                                 | `tests/ui/checkout.test.js` : WEB-CHK<br>`tests/backend/checkout-orders.test.js` : API-CHK                                                                                   | `checkout-step-{id}`, `checkout-address`, `checkout-field-{id}`, `checkout-next`, `checkout-back`, `loyalty-redeem`, `place-order`, `order-confirmation`, `order-number`                                                      |
+-| EF-PAIE-01         | `API-CHK-05`                                                                                                                                                                     | CA-PAIE-01, CA-PAIE-02, CA-PAIE-03                                          | `src/backend/payment.js`                                                                                                                                                   | `tests/backend/checkout-orders.test.js` : API-CHK-05<br>`tests/ui/checkout.test.js` : WEB-CHK-02                                                                             | `payment-method`, `payment-card`                                                                                                                                                                                              |
+-| EF-PAIE-02         | `ENG-INST-01`, `ENG-INST-02`, `ENG-INST-03`, `ENG-TIME-02`                                                                                                                       | CA-PAIE-04, CA-PAIE-05, CA-PAIE-06                                          | `src/engine/installments.js`, `src/engine/time.js`                                                                                                                         | `tests/engine/installments-returns-orders.test.js` : ENG-INST                                                                                                                | `installments-choice`, `installments-simulator`, `installment-{id}`                                                                                                                                                           |
+-| EF-SUIVI-01        | `API-ORD-01`, `ENG-ORD-02`, `WEB-ORD-01`, `WEB-ORD-02`                                                                                                                           | CA-SUIVI-01, CA-SUIVI-02                                                    | `src/backend/handlers/orders.js`, `src/engine/orders.js`, `src/ui/views/orders.js`                                                                                         | `tests/ui/account.test.js` : WEB-ORD<br>`tests/backend/checkout-orders.test.js` : API-ORD-01                                                                                 | `order-{id}`, `order-number`, `order-status-{id}`, `order-invoice-{id}`, `invoice`, `invoice-print`                                                                                                                           |
+-| EF-SUIVI-02        | `ENG-ORD-01`, `API-CHK-02`                                                                                                                                                       | CA-SUIVI-03, CA-SUIVI-04                                                    | `src/engine/orders.js`, `src/backend/services.js`                                                                                                                          | `tests/engine/installments-returns-orders.test.js` : ENG-ORD<br>`tests/backend/checkout-orders.test.js` : API-CHK-02                                                         | `order-cancel-{id}`                                                                                                                                                                                                           |
+-| EF-SUIVI-03        | `ENG-RET-01`, `ENG-RET-02`, `ENG-RET-03`, `ENG-RET-04`, `API-ORD-02`, `RG-SUIVI-01`                                                                                              | CA-SUIVI-05, CA-SUIVI-06, CA-SUIVI-07                                       | `src/engine/returns.js`, `src/backend/services.js`, `src/engine/orders.js`                                                                                                 | `tests/engine/installments-returns-orders.test.js` : ENG-RET<br>`tests/ui/account.test.js` : WEB-ORD-01                                                                      | `return-form`, `return-qty-{id}`, `return-quote`, `return-result`, `return-submit`                                                                                                                                            |
+-| EF-COMPTE-01       | `API-AUTH-01`, `API-AUTH-02`, `WEB-ACC-02`                                                                                                                                       | CA-COMPTE-01, CA-COMPTE-02, CA-COMPTE-03                                    | `src/backend/handlers/auth.js`, `src/ui/app.js`                                                                                                                            | `tests/backend/auth-catalog.test.js` : API-AUTH<br>`tests/ui/account.test.js` : WEB-ACC-02                                                                                   | `register-{id}`, `register-submit`                                                                                                                                                                                            |
+-| EF-COMPTE-02       | `API-AUTH-03`, `API-AUTH-04`, `WEB-ACC-01`                                                                                                                                       | CA-COMPTE-04, CA-COMPTE-05, CA-COMPTE-06                                    | `src/backend/handlers/auth.js`, `src/backend/api.js`, `src/ui/app.js`                                                                                                      | `tests/backend/auth-catalog.test.js` : API-AUTH<br>`tests/ui/account.test.js` : WEB-ACC-01                                                                                   | `nav-{id}`, `login-username`, `login-password`, `login-submit`, `logout`                                                                                                                                                      |
+-| EF-COMPTE-03       | `API-ACC-01`, `WEB-ACC-03`, `RG-COMPTE-01`                                                                                                                                       | CA-COMPTE-07, CA-COMPTE-08                                                  | `src/backend/handlers/account.js`, `src/ui/views/account.js`, `src/backend/schemas.js`                                                                                     | `tests/backend/account-admin.test.js` : API-ACC-01<br>`tests/ui/account.test.js` : WEB-ACC-03                                                                                | `profile-{id}`, `profile-submit`                                                                                                                                                                                              |
+-| EF-FID-01          | `ENG-LOY-01`, `ENG-LOY-02`, `ENG-LOY-03`, `ENG-LOY-04`, `WEB-ACC-05`                                                                                                             | CA-FID-01, CA-FID-02, CA-FID-03                                             | `src/engine/loyalty.js`, `src/ui/views/account.js`                                                                                                                         | `tests/engine/shipping-coupons-loyalty.test.js` : ENG-LOY<br>`tests/engine/quote.test.js` : ENG-LOY                                                                          | `loyalty-balance`, `loyalty-tier`, `loyalty-history`, `loyalty-redeem`                                                                                                                                                        |
+-| EF-RGPD-01         | `WEB-RGPD-01`, `WEB-RGPD-03`, `ENG-PRIV-03`, `API-ACC-02`                                                                                                                        | CA-RGPD-01, CA-RGPD-02                                                      | `src/ui/views/layout.js`, `src/ui/app.js`, `src/engine/privacy.js`, `src/backend/handlers/account.js`                                                                      | `tests/ui/privacy-qa.test.js` : WEB-RGPD<br>`tests/engine/inventory-analytics-privacy.test.js` : ENG-PRIV                                                                    | `consent-banner`, `consent-accept-all`, `consent-reject-all`, `consent-customize`, `consent-save`, `consent-manage`                                                                                                           |
+-| EF-RGPD-02         | `API-ACC-03`, `API-ACC-04`, `WEB-ACC-04`                                                                                                                                         | CA-RGPD-03, CA-RGPD-04, CA-RGPD-05                                          | `src/backend/handlers/account.js`, `src/ui/views/account.js`                                                                                                               | `tests/backend/account-admin.test.js` : API-ACC<br>`tests/ui/account.test.js` : WEB-ACC-04                                                                                   | `my-data-export`, `my-data-newsletter`, `my-data-delete-password`, `my-data-delete`                                                                                                                                           |
+-| EF-RGPD-03         | `RG-RGPD-01`                                                                                                                                                                     | CA-RGPD-06                                                                  | `src/ui/state.js`                                                                                                                                                          | `tests/ui/contract-a11y.test.js` : WEB-CONTRACT-01                                                                                                                           | `privacy-policy`                                                                                                                                                                                                              |
+-| EF-ADMIN-01        | `API-ADM-01`, `WEB-ADM-01`                                                                                                                                                       | CA-ADMIN-01, CA-ADMIN-02                                                    | `src/backend/handlers/admin.js`, `src/ui/views/admin.js`                                                                                                                   | `tests/backend/account-admin.test.js` : API-ADM-01<br>`tests/ui/account.test.js` : WEB-ADM-01                                                                                | `admin-product-{id}`, `admin-stock-{id}`, `admin-price-{id}`, `admin-active-{id}`, `admin-save-{id}`                                                                                                                          |
+-| EF-ADMIN-02        | `API-ADM-02`, `RG-ADMIN-01`                                                                                                                                                      | CA-ADMIN-03, CA-ADMIN-04                                                    | `src/backend/handlers/admin.js`, `src/backend/services.js`                                                                                                                 | `tests/backend/account-admin.test.js` : API-ADM-02                                                                                                                           | `admin-order-{id}`, `admin-status-{id}`                                                                                                                                                                                       |
+-| EF-ADMIN-03        | `ENG-KPI-01`, `ENG-KPI-02`, `ENG-KPI-03`, `ENG-INV-01`, `ENG-INV-02`, `API-ADM-03`, `WEB-ADM-02`                                                                                 | CA-ADMIN-05, CA-ADMIN-06                                                    | `src/engine/analytics.js`, `src/engine/inventory.js`, `src/backend/handlers/admin.js`, `src/ui/views/admin.js`                                                             | `tests/engine/inventory-analytics-privacy.test.js` : ENG-KPI, ENG-INV<br>`tests/backend/account-admin.test.js` : API-ADM-03                                                  | `kpi-{id}`, `kpi-from`, `kpi-to`, `kpi-chart`, `reorder-{id}`                                                                                                                                                                 |
+-| EF-ADMIN-04        | `ENG-PRIV-01`, `ENG-PRIV-02`, `API-ADM-04`, `API-ADM-05`                                                                                                                         | CA-ADMIN-07                                                                 | `src/engine/privacy.js`, `src/backend/handlers/admin.js`                                                                                                                   | `tests/backend/account-admin.test.js` : API-ADM-04, API-ADM-05                                                                                                               | `admin-purge`, `admin-purge-result`                                                                                                                                                                                           |
+-| EF-PREF-01         | `WEB-I18N-01`, `WEB-I18N-02`, `RG-PREF-01`                                                                                                                                       | CA-PREF-01, CA-PREF-02                                                      | `src/i18n/index.js`, `src/i18n/fr.json`, `src/i18n/en.json`, `src/ui/app.js`                                                                                               | `tests/ui/core.test.js` : WEB-I18N<br>`tests/ui/account.test.js` : WEB-ACC-03                                                                                                | `lang-{id}`, `theme-toggle`, `preferences-submit`                                                                                                                                                                             |
+-| EF-QA-01           | `WEB-QA-01`, `WEB-QA-02`, `API-SYS-01`, `API-SYS-02`, `API-SYS-03`, `API-SYS-04`, `RG-QA-01`                                                                                     | CA-QA-01, CA-QA-02, CA-QA-03                                                | `src/ui/app.js`, `src/ui/views/layout.js`, `src/backend/api.js`, `src/backend/handlers/system.js`, `src/backend/seed.js`                                                   | `tests/ui/privacy-qa.test.js` : WEB-QA<br>`tests/backend/account-admin.test.js` : API-SYS                                                                                    | `qa-toolbar`, `qa-info`, `qa-scenario`, `qa-reset`, `qa-clock`, `qa-clock-freeze`, `qa-clock-real`, `reset-demo`                                                                                                              |
+-| EF-QA-02           | `WEB-QA-03`, `RG-QA-02`                                                                                                                                                          | CA-QA-04, CA-QA-05                                                          | `src/client/api-client.js`                                                                                                                                                 | `tests/ui/privacy-qa.test.js` : WEB-QA-02, WEB-QA-03                                                                                                                         | `qa-latency`, `qa-fail`, `qa-apply`                                                                                                                                                                                           |
+-| EF-QA-03           | `FAULT-PRB-01`, `FAULT-GLT-01`, `FAULT-ERR-01`, `FAULT-RND-01`, `FAULT-A11Y-01`, `FAULT-I18N-01`, `RG-QA-03`                                                                     | CA-QA-06                                                                    | `src/backend/faults.js`, `src/ui/faults.js`, `server/start.js`                                                                                                             | `tests/backend/faults.test.js`<br>`tests/ui/privacy-qa.test.js` : WEB-FAULT                                                                                                  | `qa-info`                                                                                                                                                                                                                     |
+-| EF-QA-04           | `WEB-BOOT-03`, `WEB-BOOT-06`, `WEB-BOOT-02`                                                                                                                                      | CA-QA-07                                                                    | `src/ui/boot.js`, `src/backend/local-backend.js`                                                                                                                           | `tests/ui/bootstrap.test.js` : WEB-BOOT                                                                                                                                      | `boot-reset`                                                                                                                                                                                                                  |
+-| Règles transverses | `RG-CMD-02` à `RG-CMD-06`, `WEB-SEC-01`, `WEB-SEC-02`, `SEC-07`, `SEC-08`                                                                                                        | CA-CMD-05, CA-CMD-06                                                        | `src/ui/app.js`, `src/ui/core/html.js`, `src/backend/validate.js`                                                                                                          | `tests/ui/core.test.js` : WEB-SEC, WEB-CORE<br>`tests/server/security.test.js` : SEC                                                                                         | `view`, `message`, `message-dismiss`                                                                                                                                                                                          |
+-| Exigences visibles | `WEB-CONTRACT-01`, `WEB-CONTRACT-02`, `RG-PREF-02` à `RG-PREF-05`                                                                                                                | CA-PREF-03                                                                  | `src/styles/main.css`, `src/ui/testids.js`, `index.html`                                                                                                                   | `tests/ui/contract-a11y.test.js`<br>`tests/ui/design-tokens.test.js`                                                                                                         | Tous                                                                                                                                                                                                                          |
++| Exigence           | Règles                                                                                                                                                                                          | Critères d'acceptation                                                                 | Fichiers source                                                                                                                                                            | Tests existants                                                                                                                                                              | `data-testid`                                                                                                                                                                                                                 |
++| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| EF-CAT-01          | `ENG-CAT-01`, `ENG-CAT-02`, `ENG-CAT-03`, `ENG-CAT-04`, `ENG-CAT-05`, `API-CAT-01`, `API-CAT-02`, `WEB-CAT-01`, `WEB-CAT-02`                                                                    | CA-CAT-01, CA-CAT-02, CA-CAT-03                                                        | `src/engine/catalog.js`, `src/backend/handlers/catalog.js`, `src/ui/views/catalog.js`, `src/ui/app.js`                                                                     | `tests/engine/catalog.test.js`<br>`tests/backend/auth-catalog.test.js` : API-CAT<br>`tests/ui/shopping.test.js` : WEB-CAT                                                    | `search-input`, `search-submit`, `category-filter`, `filter-min`, `filter-max`, `filter-rating`, `filter-in-stock`, `sort-select`, `per-page-select`, `reset-filters`, `product-card-{id}`, `product-price-{id}`, `page-{id}` |
++| EF-PROD-01         | `WEB-PDP-01`, `WEB-PDP-03`, `RG-PROD-01`                                                                                                                                                        | CA-PROD-01, CA-PROD-02, CA-PROD-03                                                     | `src/ui/views/catalog.js`, `src/ui/app.js`                                                                                                                                 | `tests/ui/shopping.test.js` : WEB-PDP                                                                                                                                        | `detail-title`, `detail-qty`, `detail-add-cart`, `installments-simulator`, `installment-{id}`                                                                                                                                 |
++| EF-PROD-02         | `API-CAT-03`                                                                                                                                                                                    | CA-PROD-04, CA-PROD-05, CA-PROD-06                                                     | `src/backend/handlers/catalog.js`                                                                                                                                          | `tests/backend/auth-catalog.test.js` : API-CAT-03<br>`tests/ui/shopping.test.js` : WEB-PDP-01                                                                                | `review-form`, `review-submit`, `review-{id}`                                                                                                                                                                                 |
++| EF-PROD-03         | `API-CAT-04`, `WEB-PDP-02`                                                                                                                                                                      | CA-PROD-07, CA-PROD-08                                                                 | `src/backend/handlers/catalog.js`, `src/ui/views/catalog.js`                                                                                                               | `tests/backend/auth-catalog.test.js` : API-CAT-04<br>`tests/ui/shopping.test.js` : WEB-PDP-02                                                                                | `detail-stock-alert`                                                                                                                                                                                                          |
++| EF-PROD-04         | `WEB-RGPD-02`, `RG-PROD-02`                                                                                                                                                                     | CA-PROD-09, CA-PROD-10                                                                 | `src/ui/app.js`                                                                                                                                                            | `tests/ui/privacy-qa.test.js` : WEB-RGPD-02                                                                                                                                  | `recently-viewed`                                                                                                                                                                                                             |
++| EF-FAV-01          | `WEB-CAT-04`, `API-CAT-05`, `RG-FAV-01`                                                                                                                                                         | CA-FAV-01, CA-FAV-02                                                                   | `src/ui/app.js`, `src/backend/handlers/catalog.js`                                                                                                                         | `tests/ui/shopping.test.js` : WEB-CAT-04<br>`tests/backend/auth-catalog.test.js` : API-CAT-05                                                                                | `product-add-wishlist-{id}`, `wishlist-move-{id}`                                                                                                                                                                             |
++| EF-COMP-01         | `WEB-CAT-03`, `RG-COMP-01`                                                                                                                                                                      | CA-COMP-01, CA-COMP-02                                                                 | `src/ui/app.js`                                                                                                                                                            | `tests/ui/shopping.test.js` : WEB-CAT-03                                                                                                                                     | `product-compare-{id}`, `compare-table`, `compare-remove-{id}`                                                                                                                                                                |
++| EF-PANIER-01       | `ENG-QUOTE-01`, `WEB-CART-02`, `WEB-CART-03`, `WEB-CART-04`                                                                                                                                     | CA-PANIER-01, CA-PANIER-02, CA-PANIER-03                                               | `src/engine/quote.js`, `src/ui/app.js`, `src/ui/state.js`                                                                                                                  | `tests/engine/quote.test.js` : ENG-QUOTE-01<br>`tests/ui/checkout.test.js` : WEB-CART                                                                                        | `cart-badge`, `cart-item-{id}`, `cart-qty-{id}`, `cart-remove-{id}`, `checkout-link`                                                                                                                                          |
++| EF-PANIER-02       | `ENG-DISC-01`, `ENG-DISC-02`, `ENG-DISC-03`, `ENG-DISC-04`, `ENG-DISC-05`, `ENG-DISC-06`                                                                                                        | CA-PANIER-04, CA-PANIER-05, CA-PANIER-06                                               | `src/engine/coupons.js`, `src/engine/quote.js`                                                                                                                             | `tests/engine/quote.test.js` : ENG-DISC<br>`tests/engine/shipping-coupons-loyalty.test.js` : ENG-DISC-01                                                                     | `coupon-input`, `coupon-apply`, `coupon-remove`, `summary-{id}`                                                                                                                                                               |
++| EF-PANIER-03       | `ENG-SHIP-01`, `ENG-SHIP-02`, `ENG-SHIP-03`, `ENG-SHIP-04`, `ENG-VAT-01`, `ENG-VAT-02`, `ENG-VAT-03`, `ENG-MONEY-01`, `ENG-MONEY-02`, `ENG-TIME-01`, `API-CHK-01`, `WEB-CART-01`, `WEB-CART-05` | CA-PANIER-07, CA-PANIER-08, CA-PANIER-09, CA-PANIER-10                                 | `src/engine/shipping.js`, `src/engine/quote.js`, `src/engine/time.js`, `src/engine/rules.js`, `src/engine/money.js`, `src/backend/services.js`, `src/ui/views/checkout.js` | `tests/engine/quote.test.js`<br>`tests/engine/shipping-coupons-loyalty.test.js` : ENG-SHIP<br>`tests/engine/invariants.test.js`<br>`tests/ui/checkout.test.js` : WEB-CART-01 | `shipping-method`, `shipping-country`, `delivery-estimate`, `summary-{id}`, `vat-{id}`, `cart-total`                                                                                                                          |
++| EF-CMD-01          | `WEB-CHK-01`, `WEB-CHK-02`, `WEB-CHK-03`, `WEB-CHK-04`, `WEB-CHK-05`, `WEB-CHK-06`, `API-CHK-03`, `API-CHK-04`, `RG-CMD-01`                                                                     | CA-CMD-01, CA-CMD-02, CA-CMD-03, CA-CMD-04, CA-CMD-07, CA-CMD-08, CA-CMD-09, CA-CMD-10 | `src/ui/app.js`, `src/ui/views/checkout.js`, `src/backend/handlers/checkout.js`, `src/backend/services.js`                                                                 | `tests/ui/checkout.test.js` : WEB-CHK<br>`tests/backend/checkout-orders.test.js` : API-CHK                                                                                   | `checkout-step-{id}`, `checkout-address`, `checkout-field-{id}`, `checkout-next`, `checkout-back`, `loyalty-redeem`, `place-order`, `order-confirmation`, `order-number`                                                      |
++| EF-PAIE-01         | `API-CHK-05`                                                                                                                                                                                    | CA-PAIE-01, CA-PAIE-02, CA-PAIE-03                                                     | `src/backend/payment.js`                                                                                                                                                   | `tests/backend/checkout-orders.test.js` : API-CHK-05<br>`tests/ui/checkout.test.js` : WEB-CHK-02                                                                             | `payment-method`, `payment-card`                                                                                                                                                                                              |
++| EF-PAIE-02         | `ENG-INST-01`, `ENG-INST-02`, `ENG-INST-03`, `ENG-TIME-02`                                                                                                                                      | CA-PAIE-04, CA-PAIE-05, CA-PAIE-06                                                     | `src/engine/installments.js`, `src/engine/time.js`                                                                                                                         | `tests/engine/installments-returns-orders.test.js` : ENG-INST                                                                                                                | `installments-choice`, `installments-simulator`, `installment-{id}`                                                                                                                                                           |
++| EF-SUIVI-01        | `API-ORD-01`, `ENG-ORD-02`, `WEB-ORD-01`, `WEB-ORD-02`                                                                                                                                          | CA-SUIVI-01, CA-SUIVI-02                                                               | `src/backend/handlers/orders.js`, `src/engine/orders.js`, `src/ui/views/orders.js`                                                                                         | `tests/ui/account.test.js` : WEB-ORD<br>`tests/backend/checkout-orders.test.js` : API-ORD-01                                                                                 | `order-{id}`, `order-number`, `order-status-{id}`, `order-invoice-{id}`, `invoice`, `invoice-print`                                                                                                                           |
++| EF-SUIVI-02        | `ENG-ORD-01`, `API-CHK-02`                                                                                                                                                                      | CA-SUIVI-03, CA-SUIVI-04                                                               | `src/engine/orders.js`, `src/backend/services.js`                                                                                                                          | `tests/engine/installments-returns-orders.test.js` : ENG-ORD<br>`tests/backend/checkout-orders.test.js` : API-CHK-02                                                         | `order-cancel-{id}`                                                                                                                                                                                                           |
++| EF-SUIVI-03        | `ENG-RET-01`, `ENG-RET-02`, `ENG-RET-03`, `ENG-RET-04`, `API-ORD-02`, `RG-SUIVI-01`                                                                                                             | CA-SUIVI-05, CA-SUIVI-06, CA-SUIVI-07                                                  | `src/engine/returns.js`, `src/backend/services.js`, `src/engine/orders.js`                                                                                                 | `tests/engine/installments-returns-orders.test.js` : ENG-RET<br>`tests/ui/account.test.js` : WEB-ORD-01                                                                      | `return-form`, `return-qty-{id}`, `return-quote`, `return-result`, `return-submit`                                                                                                                                            |
++| EF-COMPTE-01       | `API-AUTH-01`, `API-AUTH-02`, `WEB-ACC-02`                                                                                                                                                      | CA-COMPTE-01, CA-COMPTE-02, CA-COMPTE-03                                               | `src/backend/handlers/auth.js`, `src/ui/app.js`                                                                                                                            | `tests/backend/auth-catalog.test.js` : API-AUTH<br>`tests/ui/account.test.js` : WEB-ACC-02                                                                                   | `register-{id}`, `register-submit`                                                                                                                                                                                            |
++| EF-COMPTE-02       | `API-AUTH-03`, `API-AUTH-04`, `WEB-ACC-01`                                                                                                                                                      | CA-COMPTE-04, CA-COMPTE-05, CA-COMPTE-06                                               | `src/backend/handlers/auth.js`, `src/backend/api.js`, `src/ui/app.js`                                                                                                      | `tests/backend/auth-catalog.test.js` : API-AUTH<br>`tests/ui/account.test.js` : WEB-ACC-01                                                                                   | `nav-{id}`, `login-username`, `login-password`, `login-submit`, `logout`                                                                                                                                                      |
++| EF-COMPTE-03       | `API-ACC-01`, `WEB-ACC-03`, `RG-COMPTE-01`                                                                                                                                                      | CA-COMPTE-07, CA-COMPTE-08                                                             | `src/backend/handlers/account.js`, `src/ui/views/account.js`, `src/backend/schemas.js`                                                                                     | `tests/backend/account-admin.test.js` : API-ACC-01<br>`tests/ui/account.test.js` : WEB-ACC-03                                                                                | `profile-{id}`, `profile-submit`                                                                                                                                                                                              |
++| EF-FID-01          | `ENG-LOY-01`, `ENG-LOY-02`, `ENG-LOY-03`, `ENG-LOY-04`, `WEB-ACC-05`                                                                                                                            | CA-FID-01, CA-FID-02, CA-FID-03                                                        | `src/engine/loyalty.js`, `src/ui/views/account.js`                                                                                                                         | `tests/engine/shipping-coupons-loyalty.test.js` : ENG-LOY<br>`tests/engine/quote.test.js` : ENG-LOY                                                                          | `loyalty-balance`, `loyalty-tier`, `loyalty-history`, `loyalty-redeem`                                                                                                                                                        |
++| EF-RGPD-01         | `WEB-RGPD-01`, `WEB-RGPD-03`, `ENG-PRIV-03`, `API-ACC-02`                                                                                                                                       | CA-RGPD-01, CA-RGPD-02                                                                 | `src/ui/views/layout.js`, `src/ui/app.js`, `src/engine/privacy.js`, `src/backend/handlers/account.js`                                                                      | `tests/ui/privacy-qa.test.js` : WEB-RGPD<br>`tests/engine/inventory-analytics-privacy.test.js` : ENG-PRIV                                                                    | `consent-banner`, `consent-accept-all`, `consent-reject-all`, `consent-customize`, `consent-save`, `consent-manage`                                                                                                           |
++| EF-RGPD-02         | `API-ACC-03`, `API-ACC-04`, `WEB-ACC-04`                                                                                                                                                        | CA-RGPD-03, CA-RGPD-04, CA-RGPD-05                                                     | `src/backend/handlers/account.js`, `src/ui/views/account.js`                                                                                                               | `tests/backend/account-admin.test.js` : API-ACC<br>`tests/ui/account.test.js` : WEB-ACC-04                                                                                   | `my-data-export`, `my-data-newsletter`, `my-data-delete-password`, `my-data-delete`                                                                                                                                           |
++| EF-RGPD-03         | `RG-RGPD-01`                                                                                                                                                                                    | CA-RGPD-06                                                                             | `src/ui/state.js`                                                                                                                                                          | `tests/ui/contract-a11y.test.js` : WEB-CONTRACT-01                                                                                                                           | `privacy-policy`                                                                                                                                                                                                              |
++| EF-ADMIN-01        | `API-ADM-01`, `WEB-ADM-01`                                                                                                                                                                      | CA-ADMIN-01, CA-ADMIN-02                                                               | `src/backend/handlers/admin.js`, `src/ui/views/admin.js`                                                                                                                   | `tests/backend/account-admin.test.js` : API-ADM-01<br>`tests/ui/account.test.js` : WEB-ADM-01                                                                                | `admin-product-{id}`, `admin-stock-{id}`, `admin-price-{id}`, `admin-active-{id}`, `admin-save-{id}`                                                                                                                          |
++| EF-ADMIN-02        | `API-ADM-02`, `RG-ADMIN-01`                                                                                                                                                                     | CA-ADMIN-03, CA-ADMIN-04                                                               | `src/backend/handlers/admin.js`, `src/backend/services.js`                                                                                                                 | `tests/backend/account-admin.test.js` : API-ADM-02                                                                                                                           | `admin-order-{id}`, `admin-status-{id}`                                                                                                                                                                                       |
++| EF-ADMIN-03        | `ENG-KPI-01`, `ENG-KPI-02`, `ENG-KPI-03`, `ENG-INV-01`, `ENG-INV-02`, `API-ADM-03`, `WEB-ADM-02`                                                                                                | CA-ADMIN-05, CA-ADMIN-06                                                               | `src/engine/analytics.js`, `src/engine/inventory.js`, `src/backend/handlers/admin.js`, `src/ui/views/admin.js`                                                             | `tests/engine/inventory-analytics-privacy.test.js` : ENG-KPI, ENG-INV<br>`tests/backend/account-admin.test.js` : API-ADM-03                                                  | `kpi-{id}`, `kpi-from`, `kpi-to`, `kpi-chart`, `reorder-{id}`                                                                                                                                                                 |
++| EF-ADMIN-04        | `ENG-PRIV-01`, `ENG-PRIV-02`, `API-ADM-04`, `API-ADM-05`                                                                                                                                        | CA-ADMIN-07                                                                            | `src/engine/privacy.js`, `src/backend/handlers/admin.js`                                                                                                                   | `tests/backend/account-admin.test.js` : API-ADM-04, API-ADM-05                                                                                                               | `admin-purge`, `admin-purge-result`                                                                                                                                                                                           |
++| EF-PREF-01         | `WEB-I18N-01`, `WEB-I18N-02`, `RG-PREF-01`                                                                                                                                                      | CA-PREF-01, CA-PREF-02                                                                 | `src/i18n/index.js`, `src/i18n/fr.json`, `src/i18n/en.json`, `src/ui/app.js`                                                                                               | `tests/ui/core.test.js` : WEB-I18N<br>`tests/ui/account.test.js` : WEB-ACC-03                                                                                                | `lang-{id}`, `theme-toggle`, `preferences-submit`                                                                                                                                                                             |
++| EF-QA-01           | `WEB-QA-01`, `WEB-QA-02`, `API-SYS-01`, `API-SYS-02`, `API-SYS-03`, `API-SYS-04`, `RG-QA-01`                                                                                                    | CA-QA-01, CA-QA-02, CA-QA-03                                                           | `src/ui/app.js`, `src/ui/views/layout.js`, `src/backend/api.js`, `src/backend/handlers/system.js`, `src/backend/seed.js`                                                   | `tests/ui/privacy-qa.test.js` : WEB-QA<br>`tests/backend/account-admin.test.js` : API-SYS                                                                                    | `qa-toolbar`, `qa-info`, `qa-scenario`, `qa-reset`, `qa-clock`, `qa-clock-freeze`, `qa-clock-real`, `reset-demo`                                                                                                              |
++| EF-QA-02           | `WEB-QA-03`, `RG-QA-02`                                                                                                                                                                         | CA-QA-04, CA-QA-05                                                                     | `src/client/api-client.js`                                                                                                                                                 | `tests/ui/privacy-qa.test.js` : WEB-QA-02, WEB-QA-03                                                                                                                         | `qa-latency`, `qa-fail`, `qa-apply`                                                                                                                                                                                           |
++| EF-QA-03           | `FAULT-PRB-01`, `FAULT-GLT-01`, `FAULT-ERR-01`, `FAULT-RND-01`, `FAULT-A11Y-01`, `FAULT-I18N-01`, `RG-QA-03`                                                                                    | CA-QA-06                                                                               | `src/backend/faults.js`, `src/ui/faults.js`, `server/start.js`                                                                                                             | `tests/backend/faults.test.js`<br>`tests/ui/privacy-qa.test.js` : WEB-FAULT                                                                                                  | `qa-info`                                                                                                                                                                                                                     |
++| EF-QA-04           | `WEB-BOOT-03`, `WEB-BOOT-06`, `WEB-BOOT-02`                                                                                                                                                     | CA-QA-07                                                                               | `src/ui/boot.js`, `src/backend/local-backend.js`                                                                                                                           | `tests/ui/bootstrap.test.js` : WEB-BOOT                                                                                                                                      | `boot-reset`                                                                                                                                                                                                                  |
++| Règles transverses | `RG-CMD-02`, `RG-CMD-04` à `RG-CMD-06`, `WEB-NAV-01`, `WEB-NAV-03`, `WEB-FORM-01`, `WEB-SEC-01`, `WEB-SEC-02`, `SEC-07`, `SEC-08`                                                               | CA-CMD-05, CA-CMD-06, CA-CMD-11, CA-CMD-12                                             | `src/ui/app.js`, `src/ui/core/html.js`, `src/backend/validate.js`                                                                                                          | `tests/ui/core.test.js` : WEB-SEC, WEB-CORE<br>`tests/server/security.test.js` : SEC                                                                                         | `view`, `message`, `message-dismiss`                                                                                                                                                                                          |
++| Exigences visibles | `WEB-CONTRACT-01`, `WEB-CONTRACT-02`, `WEB-NAV-02`, `RG-PREF-02` à `RG-PREF-05`                                                                                                                 | CA-PREF-03, CA-PREF-04                                                                 | `src/styles/main.css`, `src/ui/testids.js`, `index.html`                                                                                                                   | `tests/ui/contract-a11y.test.js`<br>`tests/ui/design-tokens.test.js`                                                                                                         | Tous                                                                                                                                                                                                                          |
+ 
+ ### 5.2 Exigences techniques
+ 
+ | Exigences                                                                  | Fichiers source                                                   | Tests existants                                                               |
+ | -------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+-| `ET-ARCHI-01` à `ET-ARCHI-14`                                              | `package.json`, `src/main.js`, `src/ui/`, `eslint.config.js`      | `tests/ui/bootstrap.test.js`, `tests/ui/core.test.js`                         |
++| `ET-ARCHI-01` à `ET-ARCHI-15`                                              | `package.json`, `src/main.js`, `src/ui/`, `eslint.config.js`      | `tests/ui/bootstrap.test.js`, `tests/ui/core.test.js`                         |
+ | `ET-API-01` à `ET-API-42`, `API-VAL-01` à `API-VAL-03`                     | `src/backend/`                                                    | `tests/backend/`, `tests/contract/`                                           |
+ | `ET-CALC-01`, `ET-CALC-02`                                                 | `src/engine/`                                                     | `tests/engine/`                                                               |
+-| `ET-DATA-01` à `ET-DATA-05`                                                | `src/backend/store.js`, `src/ui/state.js`, `server/file-store.js` | `tests/backend/infrastructure.test.js`, `tests/backend/local-backend.test.js` |
++| `ET-DATA-01` à `ET-DATA-06`                                                | `src/backend/store.js`, `src/ui/state.js`, `server/file-store.js` | `tests/backend/infrastructure.test.js`, `tests/backend/local-backend.test.js` |
+ | `SEC-01`, `SEC-03`, `SEC-05`, `SEC-09`, `SEC-10`, `ET-SEC-01`, `ET-SEC-02` | `server/app.js`, `server/start.js`                                | `tests/server/security.test.js`, `tests/server/start.test.js`                 |
+ | `ET-QA-01` à `ET-QA-04`                                                    | `src/backend/faults.js`, `src/ui/testids.js`                      | `tests/backend/faults.test.js`, `tests/ui/contract-a11y.test.js`              |
+ | `ET-CI-01` à `ET-CI-04`                                                    | `vitest.config.js`, `.github/workflows/ci.yml`                    | Aucun, contrôlé par la CI                                                     |
+diff --git a/docs/specs/SPECIFICATIONS_FONCTIONNELLES.md b/docs/specs/SPECIFICATIONS_FONCTIONNELLES.md
+index 1218ecb..add57ed 100644
+--- a/docs/specs/SPECIFICATIONS_FONCTIONNELLES.md
++++ b/docs/specs/SPECIFICATIONS_FONCTIONNELLES.md
+@@ -2,7 +2,7 @@
+ 
+ | Élément                  | Valeur                 |
+ | ------------------------ | ---------------------- |
+-| Version de l'application | 2.0.2                  |
++| Version de l'application | 2.0.3                  |
+ | Commit analysé           | `de8becc` (18/10/2026) |
+ | Date                     | 27/12/2026             |
+ | Statut                   | Brouillon à valider    |
+@@ -72,6 +72,7 @@
+ - [8. Catalogue des messages](#8-catalogue-des-messages)
+   - [8.1 Erreurs du back-end](#81-erreurs-du-back-end)
+   - [8.2 Autres messages, états vides et confirmations](#82-autres-messages-états-vides-et-confirmations)
++  - [8.3 Formats rappelés dans les messages](#83-formats-rappelés-dans-les-messages)
+ - [9. RGPD](#9-rgpd)
+   - [9.1 Durées de conservation](#91-durées-de-conservation)
+   - [9.2 Droits de l'utilisateur](#92-droits-de-lutilisateur)
+@@ -714,9 +715,10 @@ Alors la livraison coûte 8,00 € et le total 40,90 €
+ | `ENG-VAT-03`   | La TVA de la livraison est répartie selon les taux des articles                                                                                     | `src/engine/quote.js`, `computeQuote`        | [Vérifié] |
+ | `ENG-MONEY-01` | Tous les montants sont calculés en centimes entiers. Un demi-centime est arrondi au centime supérieur                                               | `src/engine/money.js`, `divideHalfUp`        | [Vérifié] |
+ | `ENG-MONEY-02` | Dans une répartition, les centimes restants vont à la ligne la plus chère : la somme est toujours exacte                                            | `src/engine/money.js`, `allocateProRata`     | [Vérifié] |
+-| `ENG-TIME-01`  | Toutes les dates métier sont en heure de Paris (voir EC-08 pour deux exceptions)                                                                    | `src/engine/time.js`, `parisDate`            | [Vérifié] |
++| `ENG-TIME-01`  | Toutes les dates métier sont en heure de Paris                                                                                                      | `src/engine/time.js`, `parisDate`            | [Vérifié] |
+ | `API-CHK-01`   | Le back-end calcule le total à partir des produits et des quantités : il n'accepte aucun prix                                                       | `src/backend/services.js`, `quoteFor`        | [Vérifié] |
+ | `WEB-CART-01`  | L'interface affiche seulement des montants calculés par le back-end                                                                                 | `src/ui/views/checkout.js`, `cartView`       | [Vérifié] |
++| `WEB-CART-05`  | Un panier modifié dans un onglet est mis à jour dans les autres                                                                                     | `src/ui/app.js`, `storageChanged`            | [Vérifié] |
+ 
+ **Critères d'acceptation**
+ 
+@@ -763,14 +765,14 @@ Alors l'erreur SHIPPING_NOT_AVAILABLE s'affiche
+ 
+ **Parcours alternatifs et erreurs**
+ 
+-| Cas            | Déclencheur                                      | Comportement attendu                                   | Message exact                                                                  | Code d'erreur   |
+-| -------------- | ------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------- |
+-| Champ manquant | Étape Adresse                                    | Étape bloquée                                          | « Complétez tous les champs obligatoires (code postal de 3 à 12 caractères). » | —               |
+-| Devis expiré   | Plus de 15 minutes entre le devis et la commande | Aucune commande. Un nouveau devis s'affiche, à valider | « Le devis a expiré (15 minutes). Vérifiez votre panier puis recommencez. »    | `QUOTE_EXPIRED` |
+-| Prix modifié   | Total différent du devis affiché                 | Aucune commande. Le nouveau total s'affiche, à valider | « Les prix ont changé (nouveau total : {total}). Vérifiez votre panier. »      | `PRICE_CHANGED` |
+-| Total absent   | Le devis n'avait pas pu être calculé             | Aucune commande. Le total s'affiche, à valider         | « Le total a été recalculé. Vérifiez-le, puis validez la commande. »           | —               |
+-| Double clic    | Deux envois de la même commande                  | Une seule commande, confirmation affichée              | « Commande {id} confirmée. »                                                   | —               |
+-| Panier vide    | Accès direct                                     | État vide                                              | « Votre panier est vide »                                                      | —               |
++| Cas                        | Déclencheur                                      | Comportement attendu                                   | Message exact                                                               | Code d'erreur   |
++| -------------------------- | ------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------- | --------------- |
++| Champ manquant ou invalide | Étape Adresse                                    | Étape bloquée                                          | « Complétez tous les champs obligatoires. {fields} »                        | —               |
++| Devis expiré               | Plus de 15 minutes entre le devis et la commande | Aucune commande. Un nouveau devis s'affiche, à valider | « Le devis a expiré (15 minutes). Vérifiez votre panier puis recommencez. » | `QUOTE_EXPIRED` |
++| Prix modifié               | Total différent du devis affiché                 | Aucune commande. Le nouveau total s'affiche, à valider | « Les prix ont changé (nouveau total : {total}). Vérifiez votre panier. »   | `PRICE_CHANGED` |
++| Total absent               | Le devis n'avait pas pu être calculé             | Aucune commande. Le total s'affiche, à valider         | « Le total a été recalculé. Vérifiez-le, puis validez la commande. »        | —               |
++| Double clic                | Deux envois de la même commande                  | Une seule commande, confirmation affichée              | « Commande {id} confirmée. »                                                | —               |
++| Panier vide                | Accès direct                                     | État vide                                              | « Votre panier est vide »                                                   | —               |
+ 
+ **Champs**
+ 
+@@ -792,6 +794,7 @@ Alors l'erreur SHIPPING_NOT_AVAILABLE s'affiche
+ | `WEB-CHK-03` | Une commande sans article affiche l'état vide. Un devis expiré affiche son message                                                   | `src/ui/views/checkout.js`, `checkoutView`           | [Vérifié] |
+ | `WEB-CHK-04` | L'interface commande avec le devis affiché. S'il n'est plus valable, elle affiche le nouveau total et attend une nouvelle validation | `src/ui/app.js`, `placeOrder`                        | [Vérifié] |
+ | `WEB-CHK-05` | Envoyer deux fois la commande crée une seule commande                                                                                | `src/ui/app.js`, `refreshQuote`                      | [Vérifié] |
++| `WEB-CHK-06` | Un double clic avance d'une seule étape. Il ne valide pas un écran que le client n'a pas vu                                          | `src/ui/app.js`, `guardDoubleClick`                  | [Vérifié] |
+ | `API-CHK-03` | Un devis dure 15 minutes et sert une fois. Rejouer une commande avec la même clé renvoie la commande déjà créée                      | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
+ | `API-CHK-04` | Le back-end recalcule le total à la commande et refuse si le montant a changé                                                        | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
+ | `RG-CMD-01`  | La commande réserve aussitôt le stock et consomme les points choisis                                                                 | `src/backend/services.js`, `createOrder`             | [Vérifié] |
+@@ -808,7 +811,8 @@ Et le panier est vide
+ # CA-CMD-02 (WEB-CHK-02)
+ Étant donné l'étape Adresse
+ Quand le code postal contient 2 caractères
+-Alors l'étape reste affichée avec le message de champs obligatoires
++Alors l'étape reste affichée et le message indique le format du code postal
++Et le champ est marqué et reçoit le focus
+ 
+ # CA-CMD-03 (API-CHK-03)
+ Étant donné un devis créé à 10:00:00
+@@ -837,6 +841,13 @@ Quand j'arrive à l'étape Livraison
+ Alors le pays affiché est « Allemagne »
+ ```
+ 
++# CA-CMD-10 (WEB-CHK-06)
++
++Étant donné l'étape Paiement remplie
++Quand je double-clique sur « Continuer »
++Alors l'étape Vérification s'affiche
++Et aucune commande n'est créée
++
+ **Sélecteurs de test** : `checkout-step-{id}`, `checkout-address`, `checkout-field-{id}`, `checkout-next`, `checkout-back`, `loyalty-redeem`, `place-order`, `order-confirmation`, `order-number`
+ 
+ ### 5.7 Paiement
+@@ -1113,7 +1124,7 @@ Alors le retour est accepté le 15 octobre et refusé le 16 octobre
+ 
+ | Cas              | Déclencheur                                                   | Comportement attendu         | Message exact                                                            | Code d'erreur      |
+ | ---------------- | ------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------ | ------------------ |
+-| Champ invalide   | Mot de passe faible, confirmation différente, e-mail invalide | Compte refusé, saisie gardée | « Certains champs sont invalides. Corrigez-les puis réessayez. »         | `VALIDATION_ERROR` |
++| Champ invalide   | Mot de passe faible, confirmation différente, e-mail invalide | Compte refusé, saisie gardée | « Certains champs sont invalides. {fields} »                             | `VALIDATION_ERROR` |
+ | Identifiant pris | Même identifiant, sans tenir compte de la casse               | Compte refusé                | « Cet identifiant existe déjà. Choisissez-en un autre. »                 | `USERNAME_TAKEN`   |
+ | E-mail pris      | Même e-mail                                                   | Compte refusé                | « Cet e-mail est déjà utilisé. Connectez-vous ou utilisez-en un autre. » | `EMAIL_TAKEN`      |
+ 
+@@ -1233,7 +1244,7 @@ Alors la session n'est plus valable
+ 
+ | Cas                | Déclencheur                       | Comportement attendu | Message exact                                                            | Code d'erreur      |
+ | ------------------ | --------------------------------- | -------------------- | ------------------------------------------------------------------------ | ------------------ |
+-| Adresse incomplète | Une partie seulement de l'adresse | Refus                | « Certains champs sont invalides. Corrigez-les puis réessayez. »         | `VALIDATION_ERROR` |
++| Adresse incomplète | Une partie seulement de l'adresse | Refus                | « Certains champs sont invalides. {fields} »                             | `VALIDATION_ERROR` |
+ | E-mail pris        | E-mail d'un autre compte          | Refus                | « Cet e-mail est déjà utilisé. Connectez-vous ou utilisez-en un autre. » | `EMAIL_TAKEN`      |
+ 
+ **Champs**
+@@ -1401,11 +1412,11 @@ Et redemandé le 2 juillet (182 jours)
+ 
+ **Règles de gestion**
+ 
+-| ID           | Règle                                                                                                                                                                          | Source                                          | Preuve    |
+-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | --------- |
+-| `API-ACC-03` | L'export contient toutes les données du compte, sans le mot de passe                                                                                                           | `src/backend/handlers/account.js`, `exportData` | [Vérifié] |
+-| `API-ACC-04` | Après la suppression, les commandes portent un pseudonyme `deleted-…`. L'adresse de livraison y reste, car elle figure sur la facture. Les avis deviennent « Former customer » | `src/backend/handlers/account.js`, `eraseUser`  | [Vérifié] |
+-| `WEB-ACC-04` | La vue permet l'export, le choix de la newsletter et la suppression                                                                                                            | `src/ui/views/account.js`, `myDataView`         | [Vérifié] |
++| ID           | Règle                                                                                                                                                                                                                                                            | Source                                          | Preuve    |
++| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------- |
++| `API-ACC-03` | L'export contient toutes les données du compte, sans le mot de passe                                                                                                                                                                                             | `src/backend/handlers/account.js`, `exportData` | [Vérifié] |
++| `API-ACC-04` | Les devis, les clés d'idempotence et les autres données du client sont supprimés. Après la suppression, les commandes portent un pseudonyme `deleted-…`. L'adresse de livraison y reste, car elle figure sur la facture. Les avis deviennent « Former customer » | `src/backend/handlers/account.js`, `eraseUser`  | [Vérifié] |
++| `WEB-ACC-04` | La vue permet l'export, le choix de la newsletter et la suppression                                                                                                                                                                                              | `src/ui/views/account.js`, `myDataView`         | [Vérifié] |
+ 
+ **Critères d'acceptation**
+ 
+@@ -1702,9 +1713,9 @@ Alors le mode sombre est toujours actif
+ 
+ **Parcours alternatifs et erreurs**
+ 
+-| Cas              | Déclencheur      | Comportement attendu | Message exact                                                    | Code d'erreur      |
+-| ---------------- | ---------------- | -------------------- | ---------------------------------------------------------------- | ------------------ |
+-| Horloge invalide | Date sans fuseau | Réglage ignoré       | « Certains champs sont invalides. Corrigez-les puis réessayez. » | `VALIDATION_ERROR` |
++| Cas              | Déclencheur      | Comportement attendu | Message exact                                | Code d'erreur      |
++| ---------------- | ---------------- | -------------------- | -------------------------------------------- | ------------------ |
++| Horloge invalide | Date sans fuseau | Réglage ignoré       | « Certains champs sont invalides. {fields} » | `VALIDATION_ERROR` |
+ 
+ **Champs**
+ 
+@@ -1888,28 +1899,39 @@ La règle est `ENG-ORD-01` : toute autre transition est refusée.
+ 
+ ## 7. Règles transverses
+ 
+-| ID           | Règle                                                                                                                                           | Source                                         | Preuve            |
+-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------- |
+-| `RG-CMD-02`  | Une vue a 4 états : chargement, prête, vide, erreur. L'état est dans `data-state`                                                               | `src/ui/app.js`, `navigate`                    | [Vérifié]         |
+-| `RG-CMD-03`  | Un message s'affiche en haut de page. Il reste jusqu'au message suivant ou à sa fermeture (voir EC-12)                                          | `src/ui/views/layout.js`, `layout`             | [Vérifié]         |
+-| `RG-CMD-04`  | Aucune confirmation n'est demandée pour annuler une commande, purger ou réinitialiser les données. Supprimer son compte demande le mot de passe | `src/ui/app.js`, `onClick`                     | [Lu dans le code] |
+-| `RG-CMD-05`  | Après un envoi refusé, la saisie du formulaire est gardée                                                                                       | `src/ui/app.js`, `captureForms`                | [Vérifié]         |
+-| `RG-CMD-06`  | À chaque changement de vue, le focus va sur le titre                                                                                            | `src/ui/app.js`, `render`                      | [Vérifié]         |
+-| `WEB-SEC-01` | Tout texte affiché est neutralisé : une balise saisie dans un avis s'affiche comme du texte                                                     | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
+-| `WEB-SEC-02` | Un nom de produit malveillant dans le stockage reste sans effet                                                                                 | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
+-| `SEC-07`     | Consulter, annuler, facturer ou retourner une commande vérifie à qui elle appartient                                                            | `src/backend/handlers/orders.js`, `ownedOrder` | [Vérifié]         |
+-| `SEC-08`     | Un champ non prévu est refusé : un client ne peut pas envoyer un prix (exception : EC-23)                                                       | `src/backend/validate.js`, `object`            | [Vérifié]         |
++| ID            | Règle                                                                                                                                           | Source                                         | Preuve            |
++| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------- |
++| `RG-CMD-02`   | Une vue a 4 états : chargement, prête, vide, erreur. L'état est dans `data-state`                                                               | `src/ui/app.js`, `navigate`                    | [Vérifié]         |
++| `WEB-NAV-03`  | Un message s'affiche en haut de page. Il disparaît au changement de page, sauf s'il annonce la nouvelle page                                    | `src/ui/app.js`, `say`                         | [Vérifié]         |
++| `WEB-NAV-01`  | Une adresse inconnue ou mal encodée affiche « Page introuvable »                                                                                | `src/ui/core/router.js`, `parseHash`           | [Vérifié]         |
++| `WEB-FORM-01` | Un formulaire refusé nomme les champs à corriger, les marque et place le focus sur le premier                                                   | `src/ui/views/components.js`, `fieldMessages`  | [Vérifié]         |
++| `RG-CMD-04`   | Aucune confirmation n'est demandée pour annuler une commande, purger ou réinitialiser les données. Supprimer son compte demande le mot de passe | `src/ui/app.js`, `onClick`                     | [Lu dans le code] |
++| `RG-CMD-05`   | Après un envoi refusé, la saisie du formulaire est gardée                                                                                       | `src/ui/app.js`, `captureForms`                | [Vérifié]         |
++| `RG-CMD-06`   | À chaque changement de vue, le focus va sur le titre                                                                                            | `src/ui/app.js`, `render`                      | [Vérifié]         |
++| `WEB-SEC-01`  | Tout texte affiché est neutralisé : une balise saisie dans un avis s'affiche comme du texte                                                     | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
++| `WEB-SEC-02`  | Un nom de produit malveillant dans le stockage reste sans effet                                                                                 | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
++| `SEC-07`      | Consulter, annuler, facturer ou retourner une commande vérifie à qui elle appartient                                                            | `src/backend/handlers/orders.js`, `ownedOrder` | [Vérifié]         |
++| `SEC-08`      | Un champ non prévu est refusé : un client ne peut pas envoyer un prix (exception : EC-23)                                                       | `src/backend/validate.js`, `object`            | [Vérifié]         |
+ 
+ ```gherkin
+ # CA-CMD-05 (RG-CMD-05)
+ Étant donné un formulaire d'inscription rempli avec un mot de passe trop faible
+ Quand je l'envoie
+-Alors le message d'erreur s'affiche
++Alors le message indique le format attendu du mot de passe
+ Et mes champs sont encore remplis
+ 
+ # CA-CMD-06 (SEC-08)
+ Quand j'envoie un devis avec un champ "price" à l'API
+ Alors la réponse est 400 VALIDATION_ERROR avec le chemin "price"
++
++# CA-CMD-11 (WEB-NAV-01)
++Quand j'ouvre l'adresse "#/%"
++Alors « Page introuvable » s'affiche
++
++# CA-CMD-12 (WEB-NAV-03)
++Étant donné le message « Ce produit n'existe pas ou n'est plus disponible. »
++Quand j'ouvre le panier
++Alors le message a disparu
+ ```
+ 
+ ## 8. Catalogue des messages
+@@ -1920,7 +1942,8 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
+ 
+ | Clé                                      | Texte                                                                                  | Condition d'affichage                                                               |
+ | ---------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+-| `error.VALIDATION_ERROR`                 | Certains champs sont invalides. Corrigez-les puis réessayez.                           | Champ absent, invalide ou inconnu                                                   |
++| `error.VALIDATION_ERROR`                 | Certains champs sont invalides. Corrigez-les puis réessayez.                           | Refus sans champ reconnu                                                            |
++| `error.VALIDATION_FIELDS`                | Certains champs sont invalides. {fields}                                               | Champ absent ou invalide : {fields} donne le format attendu de chaque champ         |
+ | `error.BAD_REQUEST`                      | Requête invalide.                                                                      | Corps JSON illisible ou adresse mal encodée                                         |
+ | `error.INVALID_PERIOD`                   | La date de début doit précéder la date de fin.                                         | Date de début après la date de fin                                                  |
+ | `error.IDEMPOTENCY_KEY_REQUIRED`         | Requête incomplète. Rechargez la page puis réessayez.                                  | En-tête `Idempotency-Key` absent ou invalide (8 à 80 lettres, chiffres, `_` ou `-`) |
+@@ -1979,7 +2002,7 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
+ | ---------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+ | `cart.invalidQuantity`             | Saisissez une quantité entière entre 0 et 20.                                | Quantité décimale, négative ou au-dessus de 20 |
+ | `cart.notEnoughStock`              | Stock insuffisant pour {name}.                                               | Ajout au-dessus du stock ou de 20 unités       |
+-| `checkout.missing`                 | Complétez tous les champs obligatoires (code postal de 3 à 12 caractères).   | Étape Adresse incomplète                       |
++| `checkout.missing`                 | Complétez tous les champs obligatoires. {fields}                             | Étape Adresse incomplète                       |
+ | `checkout.totalUpdated`            | Le total a été recalculé. Vérifiez-le, puis validez la commande.             | Total absent au moment de commander            |
+ | `compare.full`                     | Vous pouvez comparer {max} produits au maximum.                              | Quatrième produit                              |
+ | `wishlist.signIn`                  | Connectez-vous pour enregistrer des favoris.                                 | Visiteur qui clique sur ♡                      |
+@@ -2023,6 +2046,39 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
+ | `demo.resetDone`                   | Données de démo réinitialisées (scénario {scenario}).                        | Scénario chargé                                |
+ | `qa.applied`                       | Réglages QA appliqués.                                                       | Réglage QA appliqué                            |
+ 
++### 8.3 Formats rappelés dans les messages
++
++Ces textes remplacent `{fields}` et s'affichent aussi sous le champ.
++
++| Clé                             | Texte                                                                                     |
++| ------------------------------- | ----------------------------------------------------------------------------------------- |
++| `invalid.required`              | {field} : champ obligatoire.                                                              |
++| `invalid.firstName`             | Prénom : 1 à 60 caractères.                                                               |
++| `invalid.lastName`              | Nom : 1 à 60 caractères.                                                                  |
++| `invalid.email`                 | E-mail : adresse au format nom@exemple.fr.                                                |
++| `invalid.username`              | Identifiant : 3 à 32 caractères (lettres, chiffres, « _ », « . », « - »).                 |
++| `invalid.password`              | Mot de passe : 8 caractères minimum, dont une lettre et un chiffre.                       |
++| `invalid.confirm`               | Confirmation : saisissez le même mot de passe.                                            |
++| `invalid.phone`                 | Téléphone : 6 à 20 chiffres, espaces, points ou tirets.                                   |
++| `invalid.address`               | Adresse : 3 à 120 caractères.                                                             |
++| `invalid.addressParts`          | Adresse : remplissez l'adresse, la ville, le code postal et le pays, ou aucun des quatre. |
++| `invalid.city`                  | Ville : 1 à 60 caractères.                                                                |
++| `invalid.zip`                   | Code postal : 3 à 12 lettres, chiffres, espaces ou tirets.                                |
++| `invalid.country`               | Pays : choisissez un pays de la liste.                                                    |
++| `invalid.comment`               | Commentaire : 3 à 500 caractères.                                                         |
++| `invalid.rating`                | Note : de 1 à 5.                                                                          |
++| `invalid.reason`                | Motif : 500 caractères au maximum.                                                        |
++| `invalid.qty`                   | Quantité : nombre entier de 0 à 20.                                                       |
++| `invalid.card`                  | Numéro de carte : 23 caractères au maximum.                                               |
++| `invalid.couponCode`            | Code promo : 32 caractères au maximum.                                                    |
++| `invalid.loyaltyPointsToRedeem` | Points : nombre entier, 0 ou plus.                                                        |
++| `invalid.search`                | Recherche : 100 caractères au maximum.                                                    |
++| `invalid.price`                 | Prix : de 0,01 € à 100 000 €.                                                             |
++| `invalid.stock`                 | Stock : nombre entier de 0 à 100 000.                                                     |
++| `invalid.from`                  | Du : date obligatoire.                                                                    |
++| `invalid.to`                    | Au : date obligatoire.                                                                    |
++| `invalid.now`                   | Date et heure : format 2026-12-31T23:59:30+01:00.                                         |
++
+ ## 9. RGPD
+ 
+ Le responsable de traitement est fictif. Les règles existent pour être testées, voir aussi [rgpd.md](../rgpd.md).
+@@ -2143,18 +2199,24 @@ Charger un scénario ferme les sessions et vide le panier. L'horloge et la grain
+ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | ----------------- |
+ | `WEB-CONTRACT-01` | Chaque sélecteur déclaré est affiché par au moins une vue, et axe-core ne trouve pas d'erreur sérieuse dans l'environnement de test, contrastes exclus | `tests/ui/contract-a11y.test.js`  | [Vérifié]         |
+ | `WEB-CONTRACT-02` | Les 25 sélecteurs de la v1 sont conservés                                                                                                              | `src/ui/testids.js`, `V1_TESTIDS` | [Vérifié]         |
+-| `RG-PREF-02`      | Le focus clavier est visible et un lien d'évitement est présent (voir EC-09)                                                                           | `src/styles/main.css`             | [Vérifié]         |
++| `RG-PREF-02`      | Le focus clavier est visible                                                                                                                           | `src/styles/main.css`             | [Vérifié]         |
++| `WEB-NAV-02`      | Le lien « Aller au contenu » place le focus sur le contenu, sans changer de page                                                                       | `src/ui/app.js`, `onClick`        | [Vérifié]         |
+ | `RG-PREF-03`      | À 390 px de large, aucune des vues contrôlées ne défile horizontalement (exception à 320 px : EC-26)                                                   | `src/styles/main.css`             | [Vérifié]         |
+ | `RG-PREF-04`      | Les animations sont réduites si le système le demande                                                                                                  | `src/styles/main.css`             | [Lu dans le code] |
+ | `RG-PREF-05`      | Sans JavaScript, la page affiche « JavaScript est nécessaire pour utiliser cette application de démonstration. »                                       | `index.html`                      | [Lu dans le code] |
+ 
+ Vues contrôlées à 390 et 320 px : boutique, fiche, panier, administration, commandes, politique, profil, mes données et commande.
+ 
+-Le niveau WCAG 2.2 AA annoncé par le README n'est pas établi : trois écarts s'y opposent (EC-09, EC-13, EC-14).
++Le niveau WCAG 2.2 AA annoncé par le README n'est pas établi : l'écart EC-14 s'y oppose, et aucun lecteur d'écran réel n'a été essayé.
+ 
+ ```gherkin
+ # CA-PREF-03 (RG-PREF-03)
+ Étant donné un écran de 390 px de large
+ Quand j'ouvre la boutique, le panier et la commande
+ Alors aucun défilement horizontal n'apparaît
++
++# CA-PREF-04 (WEB-NAV-02)
++Étant donné la page Panier
++Quand j'active « Aller au contenu » au clavier
++Alors le focus est sur le contenu et la page Panier reste affichée
+ ```
+diff --git a/docs/specs/SPECIFICATIONS_TECHNIQUES.md b/docs/specs/SPECIFICATIONS_TECHNIQUES.md
+index e0881d3..8c2b44d 100644
+--- a/docs/specs/SPECIFICATIONS_TECHNIQUES.md
++++ b/docs/specs/SPECIFICATIONS_TECHNIQUES.md
+@@ -2,7 +2,7 @@
+ 
+ | Élément                  | Valeur                 |
+ | ------------------------ | ---------------------- |
+-| Version de l'application | 2.0.2                  |
++| Version de l'application | 2.0.3                  |
+ | Commit analysé           | `de8becc` (18/10/2026) |
+ | Date                     | 27/12/2026             |
+ | Statut                   | Brouillon à valider    |
+@@ -189,7 +189,7 @@ sequenceDiagram
+   B->>E: retentionPlan
+   E-->>B: éléments échus
+   B->>B: supprime, détache les commandes
+-  B->>B: supprime devis et sessions expirés
++  B->>B: supprime devis et sessions expirés, clés sans client
+   B-->>D: compteurs
+ ```
+ 
+@@ -432,11 +432,12 @@ La navigation utilise la partie `#` de l'adresse. Les 17 vues sont dans la [sect
+ | Cookie           | `qads_session`  | Jeton, avec l'API Node seulement                       | 8 heures                          | Déconnexion                       |
+ | Fichier          | `data/db.json`  | Toutes les données de l'API Node                       | Sans limite                       | Supprimer le fichier              |
+ 
+-| ID           | Exigence                                                                          | Source                                               | Preuve    |
+-| ------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------- | --------- |
+-| `ET-DATA-03` | Une valeur locale invalide est ignorée et supprimée                               | `src/ui/state.js`, `VALID`                           | [Vérifié] |
+-| `ET-DATA-04` | Si le stockage est bloqué ou plein, les données restent en mémoire                | `src/backend/local-backend.js`, `createBrowserStore` | [Vérifié] |
+-| `ET-DATA-05` | Le fichier du serveur est écrit à côté, puis renommé : une coupure ne l'abîme pas | `server/file-store.js`, `createFileStore`            | [Vérifié] |
++| ID           | Exigence                                                                                                                                               | Source                                               | Preuve    |
++| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | --------- |
++| `ET-DATA-03` | Une valeur locale invalide est ignorée et supprimée                                                                                                    | `src/ui/state.js`, `VALID`                           | [Vérifié] |
++| `ET-DATA-04` | Si le stockage est bloqué ou plein, les données restent en mémoire                                                                                     | `src/backend/local-backend.js`, `createBrowserStore` | [Vérifié] |
++| `ET-DATA-06` | Dans la page, chaque transaction relit d'abord les données écrites par les autres onglets. Un verrou du navigateur (Web Locks) les exécute une par une | `src/backend/local-backend.js`, `createBrowserStore` | [Vérifié] |
++| `ET-DATA-05` | Le fichier du serveur est écrit à côté, puis renommé : une coupure ne l'abîme pas                                                                      | `server/file-store.js`, `createFileStore`            | [Vérifié] |
+ 
+ ## 10. Différences entre les deux modes
+ 
+@@ -519,7 +520,8 @@ La nature exacte des défauts n'est pas décrite ici. [comptes-de-test.md](../qa
+ | `ET-ARCHI-11` | Les messages sont annoncés avec `role="status"` ou `role="alert"`                                            | `src/ui/views/layout.js`, `layout`     | [Vérifié]         |
+ | `ET-ARCHI-12` | Après un nouveau rendu, le focus revient sur l'élément qui l'avait, grâce à son sélecteur ou son identifiant | `src/ui/app.js`, `render`              | [Lu dans le code] |
+ | `ET-ARCHI-13` | Le graphique des ventes a un tableau équivalent                                                              | `src/ui/views/admin.js`, `chart`       | [Vérifié]         |
+-| `ET-ARCHI-14` | 457 textes par langue. Un test bloque toute clé manquante. Les noms de produits restent en anglais           | `src/i18n/fr.json`, `src/i18n/en.json` | [Vérifié]         |
++| `ET-ARCHI-15` | Un champ refusé porte `aria-invalid` et `aria-describedby` vers son message                                  | `src/ui/views/components.js`, `field`  | [Vérifié]         |
++| `ET-ARCHI-14` | 484 textes par langue. Un test bloque toute clé manquante. Les noms de produits restent en anglais           | `src/i18n/fr.json`, `src/i18n/en.json` | [Vérifié]         |
+ 
+ ## 14. Testabilité
+ 
+@@ -567,7 +569,7 @@ La nature exacte des défauts n'est pas décrite ici. [comptes-de-test.md](../qa
+ | `ET-CI-03` | Le déploiement sur GitHub Pages n'a lieu que depuis `main`, après réussite                                                    | `.github/workflows/ci.yml` | [Lu dans le code] |
+ | `ET-CI-04` | Dependabot est désactivé volontairement                                                                                       | Commit `1bc06c2`           | [Vérifié]         |
+ 
+-Mesure du 27/12/2026 : 231 tests dans 28 fichiers, tous réussis. Couverture : 99,92 % des lignes, 96,17 % des branches. 88 règles documentées, toutes citées par un test.
++Mesure du 27/12/2026 : 240 tests dans 28 fichiers, tous réussis. Couverture : 99,93 % des lignes, 96,19 % des branches. 94 règles documentées, toutes citées par un test.
+ 
+ | Variable                        | Défaut                                               | Rôle                              |
+ | ------------------------------- | ---------------------------------------------------- | --------------------------------- |
+diff --git a/docs/specs/regles-metier.md b/docs/specs/regles-metier.md
+index 6574ebc..879d21a 100644
+--- a/docs/specs/regles-metier.md
++++ b/docs/specs/regles-metier.md
+@@ -109,25 +109,25 @@ Conventions : montants en euros TTC, calculés en **centimes entiers** ; dates i
+ 
+ ## 2. API (`src/backend`, servie dans la page et par l'API Node optionnelle)
+ 
+-| Règle         | Énoncé                                                                                                                                                                                                          |
+-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+-| `API-AUTH-01` | L'inscription valide les champs (mot de passe ≥ 8 caractères avec lettre et chiffre, confirmation identique, conditions acceptées) et hache le mot de passe ; le consentement newsletter facultatif est prouvé. |
+-| `API-AUTH-02` | Identifiant et e-mail sont uniques (insensibles à la casse).                                                                                                                                                    |
+-| `API-AUTH-03` | Après 5 échecs de connexion, le compte est verrouillé 15 minutes (HTTP 423). `locked_user` est verrouillé en permanence (HTTP 403).                                                                             |
+-| `API-AUTH-04` | Une session expire après 8 heures ; la déconnexion la supprime.                                                                                                                                                 |
+-| `API-CAT-01`  | `GET /products` filtre, trie et pagine côté serveur (48 produits par page au maximum).                                                                                                                          |
+-| `API-CAT-03`  | Un client ne peut publier qu'un avis par produit (1 à 5 étoiles, 3 à 500 caractères).                                                                                                                           |
+-| `API-CAT-04`  | L'alerte de retour en stock exige un consentement explicite et un produit en rupture ; elle est marquée « notifiée » au réassort.                                                                               |
+-| `API-CHK-01`  | Les devis sont calculés par le serveur à partir des identifiants et quantités : **aucun prix n'est accepté du client** ; un visiteur ne peut pas utiliser de points.                                            |
+-| `API-CHK-03`  | Une commande exige un en-tête `Idempotency-Key` ; rejouer la même clé renvoie la même commande. Un devis expire après 15 minutes, ne sert qu'une fois et n'est utilisable que par son auteur.                   |
+-| `API-CHK-04`  | À la commande, le devis est recalculé : si le total a changé, la commande est refusée (`PRICE_CHANGED`).                                                                                                        |
+-| `API-CHK-05`  | Paiement simulé : seules les cartes de test documentées existent ; seuls les 4 derniers chiffres sont conservés.                                                                                                |
+-| `API-ORD-01`  | Un client ne voit que ses commandes ; la commande d'un autre est signalée comme inexistante (404).                                                                                                              |
+-| `API-ACC-03`  | `GET /me/export` renvoie toutes les données personnelles du compte au format JSON (sans hachage de mot de passe).                                                                                               |
+-| `API-ACC-04`  | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes et les sessions ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`).                |
+-| `API-ADM-04`  | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime devis et sessions expirés ; deux exécutions successives ne suppriment rien de plus.                                                              |
+-| `API-SYS-01`  | Les routes `/demo/*` n'existent qu'en mode démo ; hors mode démo, l'horloge réelle est utilisée.                                                                                                                |
+-| `API-SYS-02`  | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes, sans jamais réutiliser un identifiant existant.                                              |
++| Règle         | Énoncé                                                                                                                                                                                                                              |
++| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| `API-AUTH-01` | L'inscription valide les champs (mot de passe ≥ 8 caractères avec lettre et chiffre, confirmation identique, conditions acceptées) et hache le mot de passe ; le consentement newsletter facultatif est prouvé.                     |
++| `API-AUTH-02` | Identifiant et e-mail sont uniques (insensibles à la casse).                                                                                                                                                                        |
++| `API-AUTH-03` | Après 5 échecs de connexion, le compte est verrouillé 15 minutes (HTTP 423). `locked_user` est verrouillé en permanence (HTTP 403).                                                                                                 |
++| `API-AUTH-04` | Une session expire après 8 heures ; la déconnexion la supprime.                                                                                                                                                                     |
++| `API-CAT-01`  | `GET /products` filtre, trie et pagine côté serveur (48 produits par page au maximum).                                                                                                                                              |
++| `API-CAT-03`  | Un client ne peut publier qu'un avis par produit (1 à 5 étoiles, 3 à 500 caractères).                                                                                                                                               |
++| `API-CAT-04`  | L'alerte de retour en stock exige un consentement explicite et un produit en rupture ; elle est marquée « notifiée » au réassort.                                                                                                   |
++| `API-CHK-01`  | Les devis sont calculés par le serveur à partir des identifiants et quantités : **aucun prix n'est accepté du client** ; un visiteur ne peut pas utiliser de points.                                                                |
++| `API-CHK-03`  | Une commande exige un en-tête `Idempotency-Key` ; rejouer la même clé renvoie la même commande. Un devis expire après 15 minutes, ne sert qu'une fois et n'est utilisable que par son auteur.                                       |
++| `API-CHK-04`  | À la commande, le devis est recalculé : si le total a changé, la commande est refusée (`PRICE_CHANGED`).                                                                                                                            |
++| `API-CHK-05`  | Paiement simulé : seules les cartes de test documentées existent ; seuls les 4 derniers chiffres sont conservés.                                                                                                                    |
++| `API-ORD-01`  | Un client ne voit que ses commandes ; la commande d'un autre est signalée comme inexistante (404).                                                                                                                                  |
++| `API-ACC-03`  | `GET /me/export` renvoie toutes les données personnelles du compte au format JSON (sans hachage de mot de passe).                                                                                                                   |
++| `API-ACC-04`  | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes, les sessions, les devis et les clés d'idempotence ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`). |
++| `API-ADM-04`  | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime les devis et sessions expirés, et les clés d'idempotence sans client ; deux exécutions successives ne suppriment rien de plus.                                       |
++| `API-SYS-01`  | Les routes `/demo/*` n'existent qu'en mode démo ; hors mode démo, l'horloge réelle est utilisée.                                                                                                                                    |
++| `API-SYS-02`  | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes, sans jamais réutiliser un identifiant existant.                                                                  |
+ 
+ ## 3. Sécurité
+ 
+@@ -149,9 +149,15 @@ Conventions : montants en euros TTC, calculés en **centimes entiers** ; dates i
+ | `WEB-I18N-01`     | Interface en français par défaut, anglais disponible ; langue détectée (`?lang`, préférence, navigateur) ; dates et montants formatés par `Intl` en heure de Paris. |
+ | `WEB-CART-01`     | Le panier n'affiche que des montants calculés par le serveur (devis), avec ventilation de TVA et estimation de livraison.                                           |
+ | `WEB-CART-03`     | Le panier (identifiants et quantités uniquement) est conservé localement 30 jours au plus.                                                                          |
++| `WEB-CART-05`     | Un panier modifié dans un onglet est mis à jour dans les autres.                                                                                                    |
+ | `WEB-CHK-01`      | Commande en 4 étapes : adresse, livraison et avantages (points), paiement (échéancier si éligible), vérification.                                                   |
+ | `WEB-CHK-04`      | La commande utilise le devis affiché. S'il n'est plus valable (prix modifié, devis expiré), le nouveau total s'affiche et doit être validé à nouveau.               |
+ | `WEB-CHK-05`      | Envoyer deux fois la commande, par exemple par un double clic, crée une seule commande.                                                                             |
++| `WEB-CHK-06`      | Un double clic avance d'une seule étape : il ne valide jamais un écran que le client n'a pas vu.                                                                    |
++| `WEB-FORM-01`     | Un formulaire refusé nomme les champs à corriger, les marque et place le focus sur le premier.                                                                      |
++| `WEB-NAV-01`      | Une adresse inconnue ou mal encodée affiche « Page introuvable ».                                                                                                   |
++| `WEB-NAV-02`      | Le lien « Aller au contenu » place le focus sur le contenu, sans changer de page.                                                                                   |
++| `WEB-NAV-03`      | Un message disparaît au changement de page, sauf s'il annonce la nouvelle page.                                                                                     |
+ | `WEB-CAT-03`      | Comparateur de 3 produits au maximum.                                                                                                                               |
+ | `WEB-RGPD-01`     | Bandeau de consentement : « Tout refuser » aussi visible que « Tout accepter », aucune case pré-cochée, preuve horodatée envoyée au back-end.                       |
+ | `WEB-RGPD-02`     | Les produits consultés récemment ne sont mémorisés qu'avec le consentement « Personnalisation » ; le retrait les efface.                                            |
+diff --git a/docs/tracabilite.md b/docs/tracabilite.md
+index 60a8ce4..da12917 100644
+--- a/docs/tracabilite.md
++++ b/docs/tracabilite.md
+@@ -2,13 +2,13 @@
+ 
+ > Générée par `npm run docs` à partir de `docs/specs/regles-metier.md` et des noms de tests. Ne pas modifier à la main.
+ 
+-88 règles documentées, 88 couvertes par au moins un test.
++94 règles documentées, 94 couvertes par au moins un test.
+ 
+ | Règle | Énoncé | Tests |
+ | --- | --- | --- |
+ | `ENG-MONEY-01` | Les montants sont des entiers de centimes positifs ; toute division utilise l'arrondi commercial (demi supérieur) en arithmétique entière. | `tests/engine/money.test.js` |
+ | `ENG-MONEY-02` | Une répartition au prorata se fait par troncature puis le reliquat va à la ligne de poids le plus élevé (première en cas d'égalité) ; la somme est toujours exacte. | `tests/engine/money.test.js` |
+-| `ENG-TIME-01` | Toutes les dates métier sont des dates calendaires de Paris (le 30 juin 2026 à 22 h 30 UTC est le 1er juillet à Paris). | `tests/engine/time.test.js` |
++| `ENG-TIME-01` | Toutes les dates métier sont des dates calendaires de Paris (le 30 juin 2026 à 22 h 30 UTC est le 1er juillet à Paris). | `tests/backend/checkout-orders.test.js`<br>`tests/engine/time.test.js` |
+ | `ENG-TIME-02` | Ajouter des mois conserve le jour, ramené au dernier jour du mois si nécessaire (31 janvier + 1 mois = 28 ou 29 février). | `tests/engine/time.test.js` |
+ | `ENG-CAT-01` | Le prix promotionnel s'applique du `promoStart` au `promoEnd` inclus (dates de Paris) ; sinon le prix de référence (`oldPrice`) s'applique. | `tests/engine/catalog.test.js` |
+ | `ENG-CAT-02` | Le pourcentage de remise affiché est arrondi à l'entier : 49,99 € au lieu de 59,99 € → −17 %. | `tests/engine/catalog.test.js` |
+@@ -63,8 +63,8 @@
+ | `API-CHK-05` | Paiement simulé : seules les cartes de test documentées existent ; seuls les 4 derniers chiffres sont conservés. | `tests/backend/checkout-orders.test.js` |
+ | `API-ORD-01` | Un client ne voit que ses commandes ; la commande d'un autre est signalée comme inexistante (404). | `tests/backend/checkout-orders.test.js` |
+ | `API-ACC-03` | `GET /me/export` renvoie toutes les données personnelles du compte au format JSON (sans hachage de mot de passe). | `tests/backend/account-admin.test.js` |
+-| `API-ACC-04` | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes et les sessions ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`). | `tests/backend/account-admin.test.js` |
+-| `API-ADM-04` | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime devis et sessions expirés ; deux exécutions successives ne suppriment rien de plus. | `tests/backend/account-admin.test.js` |
++| `API-ACC-04` | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes, les sessions, les devis et les clés d'idempotence ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`). | `tests/backend/account-admin.test.js` |
++| `API-ADM-04` | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime les devis et sessions expirés, et les clés d'idempotence sans client ; deux exécutions successives ne suppriment rien de plus. | `tests/backend/account-admin.test.js` |
+ | `API-SYS-01` | Les routes `/demo/*` n'existent qu'en mode démo ; hors mode démo, l'horloge réelle est utilisée. | `tests/backend/account-admin.test.js` |
+ | `API-SYS-02` | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes, sans jamais réutiliser un identifiant existant. | `tests/backend/account-admin.test.js` |
+ | `SEC-01` | API Node : cookie de session `HttpOnly`, `SameSite=Strict` (`Secure` en HTTPS), jeton jamais exposé dans une réponse. | `tests/server/security.test.js` |
+@@ -78,9 +78,15 @@
+ | `WEB-I18N-01` | Interface en français par défaut, anglais disponible ; langue détectée (`?lang`, préférence, navigateur) ; dates et montants formatés par `Intl` en heure de Paris. | `tests/ui/core.test.js` |
+ | `WEB-CART-01` | Le panier n'affiche que des montants calculés par le serveur (devis), avec ventilation de TVA et estimation de livraison. | `tests/ui/checkout.test.js` |
+ | `WEB-CART-03` | Le panier (identifiants et quantités uniquement) est conservé localement 30 jours au plus. | `tests/ui/checkout.test.js` |
++| `WEB-CART-05` | Un panier modifié dans un onglet est mis à jour dans les autres. | `tests/ui/checkout.test.js` |
+ | `WEB-CHK-01` | Commande en 4 étapes : adresse, livraison et avantages (points), paiement (échéancier si éligible), vérification. | `tests/ui/checkout.test.js` |
+ | `WEB-CHK-04` | La commande utilise le devis affiché. S'il n'est plus valable (prix modifié, devis expiré), le nouveau total s'affiche et doit être validé à nouveau. | `tests/ui/checkout.test.js` |
+ | `WEB-CHK-05` | Envoyer deux fois la commande, par exemple par un double clic, crée une seule commande. | `tests/ui/checkout.test.js` |
++| `WEB-CHK-06` | Un double clic avance d'une seule étape : il ne valide jamais un écran que le client n'a pas vu. | `tests/ui/checkout.test.js` |
++| `WEB-FORM-01` | Un formulaire refusé nomme les champs à corriger, les marque et place le focus sur le premier. | `tests/ui/checkout.test.js` |
++| `WEB-NAV-01` | Une adresse inconnue ou mal encodée affiche « Page introuvable ». | `tests/ui/core.test.js` |
++| `WEB-NAV-02` | Le lien « Aller au contenu » place le focus sur le contenu, sans changer de page. | `tests/ui/core.test.js` |
++| `WEB-NAV-03` | Un message disparaît au changement de page, sauf s'il annonce la nouvelle page. | `tests/ui/core.test.js` |
+ | `WEB-CAT-03` | Comparateur de 3 produits au maximum. | `tests/ui/shopping.test.js` |
+ | `WEB-RGPD-01` | Bandeau de consentement : « Tout refuser » aussi visible que « Tout accepter », aucune case pré-cochée, preuve horodatée envoyée au back-end. | `tests/ui/privacy-qa.test.js` |
+ | `WEB-RGPD-02` | Les produits consultés récemment ne sont mémorisés qu'avec le consentement « Personnalisation » ; le retrait les efface. | `tests/ui/privacy-qa.test.js` |
+diff --git a/package-lock.json b/package-lock.json
+index 486f145..a347e03 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "qa-demo-store",
+-  "version": "2.0.2",
++  "version": "2.0.3",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "qa-demo-store",
+-      "version": "2.0.2",
++      "version": "2.0.3",
+       "devDependencies": {
+         "@eslint/js": "^9.12.0",
+         "@stryker-mutator/core": "^9.0.0",
+diff --git a/package.json b/package.json
+index b4147bc..f071de8 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "qa-demo-store",
+-  "version": "2.0.2",
++  "version": "2.0.3",
+   "private": true,
+   "type": "module",
+   "description": "Boutique fictive en HTML, CSS et JavaScript vanilla : terrain d'entraînement pour les tests fonctionnels et automatisés.",
+diff --git a/src/backend/handlers/account.js b/src/backend/handlers/account.js
+index a3a520b..f7b5405 100644
+--- a/src/backend/handlers/account.js
++++ b/src/backend/handlers/account.js
+@@ -222,6 +222,12 @@ export async function eraseUser(ctx, user) {
+   for (const session of await ctx.store.list(C.sessions)) {
+     if (session.userId === user.id) await ctx.store.delete(C.sessions, session.id);
+   }
++  for (const quote of await ctx.store.list(C.quotes)) {
++    if (quote.userId === user.id) await ctx.store.delete(C.quotes, quote.id);
++  }
++  for (const entry of await ctx.store.list(C.idempotency)) {
++    if (entry.id.startsWith(`${user.id}:`)) await ctx.store.delete(C.idempotency, entry.id);
++  }
+   await ctx.store.delete(C.wishlists, user.id);
+   await ctx.store.delete(C.loyalty, user.id);
+   await ctx.store.delete(C.users, user.id);
+diff --git a/src/backend/handlers/admin.js b/src/backend/handlers/admin.js
+index ea46408..a35f896 100644
+--- a/src/backend/handlers/admin.js
++++ b/src/backend/handlers/admin.js
+@@ -71,6 +71,11 @@ export async function purge(ctx) {
+       summary[key] += 1;
+     }
+   }
++  // Replay keys contain the customer id: useless once the order is deleted or unlinked.
++  for (const entry of await ctx.store.list(C.idempotency)) {
++    const order = await ctx.store.get(C.orders, entry.orderId);
++    if (!order?.userId) await ctx.store.delete(C.idempotency, entry.id);
++  }
+   const nowIso = ctx.now.toISOString();
+   for (const quote of await ctx.store.list(C.quotes)) {
+     if (quote.expiresAt < nowIso) {
+diff --git a/src/backend/handlers/catalog.js b/src/backend/handlers/catalog.js
+index 3d44cc6..e05c0b6 100644
+--- a/src/backend/handlers/catalog.js
++++ b/src/backend/handlers/catalog.js
+@@ -97,7 +97,7 @@ export const catalogRoutes = [
+           author,
+           rating,
+           comment,
+-          date: date.slice(0, 10),
++          date: parisDate(new Date(date)),
+         })),
+         stockAlert: alerts,
+       });
+diff --git a/src/backend/handlers/orders.js b/src/backend/handlers/orders.js
+index aed2848..32496af 100644
+--- a/src/backend/handlers/orders.js
++++ b/src/backend/handlers/orders.js
+@@ -1,5 +1,5 @@
+ import { ReturnQuoteRequestSchema, ReturnRequestSchema } from '../schemas.js';
+-import { quoteReturn } from '../../engine/index.js';
++import { parisDate, quoteReturn } from '../../engine/index.js';
+ import { SELLER } from '../catalog-data.js';
+ import { orderDto } from '../dto.js';
+ import { ApiError } from '../errors.js';
+@@ -75,7 +75,11 @@ export const orderRoutes = [
+     summary: 'Invoice data (sequential number, VAT breakdown, legal mentions)',
+     async handler(ctx, { params }) {
+       const order = await ownedOrder(ctx, String(params.id));
+-      return ok({ seller: SELLER, issuedAt: order.date.slice(0, 10), order: orderDto(order) });
++      return ok({
++        seller: SELLER,
++        issuedAt: parisDate(new Date(order.date)),
++        order: orderDto(order),
++      });
+     },
+   },
+   {
+diff --git a/src/backend/local-backend.js b/src/backend/local-backend.js
+index d874ca3..89e5187 100644
+--- a/src/backend/local-backend.js
++++ b/src/backend/local-backend.js
+@@ -8,23 +8,48 @@ import { MemoryDocumentStore } from './store.js';
+ 
+ export const DB_KEY = 'qads2:db';
+ 
++/** Time left to the browser to hand a localStorage write over to the other tabs (about 3 ms). */
++const SHARE_DELAY_MS = 15;
++
+ /**
+  * Store persisted as one JSON document in localStorage. Falls back to memory only when
+  * storage is unavailable or full (private browsing, blocked cookies): the app still works.
++ * Tabs share the same data: each transaction first reads what another tab has written, and
++ * the Web Locks API (when available) runs the transactions of all tabs one at a time.
+  * @param {Pick<Storage, 'getItem' | 'setItem'> | null} storage
++ * @param {{ request: (name: string, work: () => Promise<unknown>) => Promise<unknown> } | null} [locks]
+  * @returns {{ store: MemoryDocumentStore, persistent: boolean }}
+  */
+-export function createBrowserStore(storage) {
++export function createBrowserStore(storage, locks = null) {
+   /** @type {Record<string, Record<string, string>>} */
+   let mirror = {};
+   let persistent = storage !== null;
++  /** @type {string | null} Last content read or written by this tab. */
++  let known = null;
++  let written = false;
++  const documents = () =>
++    Object.entries(mirror).map(([collection, docs]) => [
++      collection,
++      Object.entries(docs).map(([id, json]) => ({ id, json })),
++    ]);
+   try {
+-    const raw = storage?.getItem(DB_KEY);
++    const raw = storage?.getItem(DB_KEY) ?? null;
++    known = raw;
+     mirror = raw ? JSON.parse(raw) : {};
+   } catch {
+     mirror = {};
+     persistent = false;
+   }
++  /** Answers as soon as `work` is done, but only lets the next tab in once it can see the result. */
++  const lock = (work) =>
++    new Promise((resolve, reject) => {
++      const turn = async () => {
++        written = false;
++        await work().then(resolve, reject);
++        if (written) await new Promise((next) => setTimeout(next, SHARE_DELAY_MS));
++      };
++      locks.request(DB_KEY, turn).catch(reject);
++    });
+   const store = new MemoryDocumentStore({
+     persist: (changes) => {
+       for (const change of changes) {
+@@ -34,20 +59,31 @@ export function createBrowserStore(storage) {
+       }
+       if (persistent) {
+         try {
+-          storage?.setItem(DB_KEY, JSON.stringify(mirror));
++          const raw = JSON.stringify(mirror);
++          storage?.setItem(DB_KEY, raw);
++          known = raw;
++          written = true;
+         } catch {
+           persistent = false;
+         }
+       }
+       return Promise.resolve();
+     },
++    refresh: () => {
++      if (!persistent) return;
++      try {
++        const raw = storage?.getItem(DB_KEY) ?? null;
++        if (raw === null || raw === known) return;
++        mirror = JSON.parse(raw);
++        known = raw;
++        store.replace(documents());
++      } catch {
++        // Unreadable data: this tab keeps its own copy.
++      }
++    },
++    ...(persistent && locks ? { lock } : {}),
+   });
+-  for (const [collection, docs] of Object.entries(mirror)) {
+-    store.load(
+-      collection,
+-      Object.entries(docs).map(([id, json]) => ({ id, json })),
+-    );
+-  }
++  store.replace(documents());
+   return { store, persistent };
+ }
+ 
+diff --git a/src/backend/store.js b/src/backend/store.js
+index 1ac9622..d496882 100644
+--- a/src/backend/store.js
++++ b/src/backend/store.js
+@@ -11,20 +11,30 @@ export class Mutex {
+ /**
+  * In-memory store with copy-on-read semantics and transactional rollback.
+  * `persist` receives the committed changes (localStorage mirror in the browser, JSON file for the Node API).
++ * `refresh` runs before each transaction and `lock` around it: they share the data between browser tabs.
+  */
+ export class MemoryDocumentStore {
+   data = new Map();
+   mutex = new Mutex();
+   pending = null;
+   persist;
++  refresh;
++  lock;
+   constructor(options = {}) {
+     this.persist = options.persist ?? null;
++    this.refresh = options.refresh ?? null;
++    this.lock = options.lock ?? ((work) => work());
+   }
+   /** Loads raw documents without recording changes (used at start-up). */
+   load(collection, docs) {
+     const table = this.table(collection);
+     for (const doc of docs) table.set(doc.id, doc.json);
+   }
++  /** Replaces the whole content, without recording changes. */
++  replace(collections) {
++    this.data = new Map();
++    for (const [collection, docs] of collections) this.load(collection, docs);
++  }
+   table(collection) {
+     let table = this.data.get(collection);
+     if (!table) {
+@@ -64,7 +74,8 @@ export class MemoryDocumentStore {
+     return this.record({ kind: 'clear' });
+   }
+   transaction(work) {
+-    return this.mutex.run(async () => {
++    const run = async () => {
++      this.refresh?.();
+       const snapshot = new Map([...this.data].map(([name, table]) => [name, new Map(table)]));
+       this.pending = [];
+       try {
+@@ -78,6 +89,7 @@ export class MemoryDocumentStore {
+         this.pending = null;
+         throw error;
+       }
+-    });
++    };
++    return this.mutex.run(() => this.lock(run));
+   }
+ }
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index ad4646a..93909ee 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -108,7 +108,7 @@
+   "checkout.installments": "Instalments",
+   "checkout.installmentsUnavailable": "3 or 4 payments available from €100 to €2,000.",
+   "checkout.legal": "You have a 14-day withdrawal right from delivery. Fictitious company and payment.",
+-  "checkout.missing": "Fill in every required field (postal code: 3 to 12 characters).",
++  "checkout.missing": "Fill in every required field. {fields}",
+   "checkout.payment": "Payment method",
+   "checkout.placeOrder": "Place order with obligation to pay",
+   "checkout.pod": "Pay on delivery",
+@@ -455,5 +455,32 @@
+   "wishlist.saved": "Saved to wishlist.",
+   "wishlist.signIn": "Sign in to save products.",
+   "wishlist.title": "Wishlist",
+-  "app.bootReset": "Clear local data and reload"
++  "app.bootReset": "Clear local data and reload",
++  "invalid.required": "{field}: required.",
++  "invalid.firstName": "First name: 1 to 60 characters.",
++  "invalid.lastName": "Last name: 1 to 60 characters.",
++  "invalid.email": "Email: use the format name@example.com.",
++  "invalid.username": "Username: 3 to 32 characters (letters, digits, _ . -).",
++  "invalid.password": "Password: at least 8 characters, with a letter and a digit.",
++  "invalid.confirm": "Confirmation: enter the same password.",
++  "invalid.phone": "Phone: 6 to 20 digits, spaces, dots or hyphens.",
++  "invalid.address": "Address: 3 to 120 characters.",
++  "invalid.addressParts": "Address: fill in the address, city, postal code and country, or none of them.",
++  "invalid.city": "City: 1 to 60 characters.",
++  "invalid.zip": "Postal code: 3 to 12 letters, digits, spaces or hyphens.",
++  "invalid.country": "Country: choose a country from the list.",
++  "invalid.comment": "Comment: 3 to 500 characters.",
++  "invalid.rating": "Rating: 1 to 5.",
++  "invalid.reason": "Reason: 500 characters at most.",
++  "invalid.qty": "Quantity: whole number from 0 to 20.",
++  "invalid.card": "Card number: 23 characters at most.",
++  "invalid.couponCode": "Promo code: 32 characters at most.",
++  "invalid.loyaltyPointsToRedeem": "Points: whole number, 0 or more.",
++  "invalid.search": "Search: 100 characters at most.",
++  "invalid.price": "Price: €0.01 to €100,000.",
++  "invalid.stock": "Stock: whole number from 0 to 100,000.",
++  "invalid.from": "From: date required.",
++  "invalid.to": "To: date required.",
++  "invalid.now": "Date and time: use the format 2026-12-31T23:59:30+01:00.",
++  "error.VALIDATION_FIELDS": "Some fields are invalid. {fields}"
+ }
+diff --git a/src/i18n/fr.json b/src/i18n/fr.json
+index a2c4f15..fd4e9b2 100644
+--- a/src/i18n/fr.json
++++ b/src/i18n/fr.json
+@@ -108,7 +108,7 @@
+   "checkout.installments": "Échéancier",
+   "checkout.installmentsUnavailable": "Paiement en 3 ou 4 fois disponible de 100 € à 2 000 €.",
+   "checkout.legal": "Vous disposez d'un droit de rétractation de 14 jours à compter de la livraison. Société et paiement fictifs.",
+-  "checkout.missing": "Complétez tous les champs obligatoires (code postal de 3 à 12 caractères).",
++  "checkout.missing": "Complétez tous les champs obligatoires. {fields}",
+   "checkout.payment": "Moyen de paiement",
+   "checkout.placeOrder": "Commander avec obligation de paiement",
+   "checkout.pod": "Paiement à la livraison",
+@@ -455,5 +455,32 @@
+   "wishlist.saved": "Ajouté aux favoris.",
+   "wishlist.signIn": "Connectez-vous pour enregistrer des favoris.",
+   "wishlist.title": "Favoris",
+-  "app.bootReset": "Effacer les données locales et recharger"
++  "app.bootReset": "Effacer les données locales et recharger",
++  "invalid.required": "{field} : champ obligatoire.",
++  "invalid.firstName": "Prénom : 1 à 60 caractères.",
++  "invalid.lastName": "Nom : 1 à 60 caractères.",
++  "invalid.email": "E-mail : adresse au format nom@exemple.fr.",
++  "invalid.username": "Identifiant : 3 à 32 caractères (lettres, chiffres, « _ », « . », « - »).",
++  "invalid.password": "Mot de passe : 8 caractères minimum, dont une lettre et un chiffre.",
++  "invalid.confirm": "Confirmation : saisissez le même mot de passe.",
++  "invalid.phone": "Téléphone : 6 à 20 chiffres, espaces, points ou tirets.",
++  "invalid.address": "Adresse : 3 à 120 caractères.",
++  "invalid.addressParts": "Adresse : remplissez l'adresse, la ville, le code postal et le pays, ou aucun des quatre.",
++  "invalid.city": "Ville : 1 à 60 caractères.",
++  "invalid.zip": "Code postal : 3 à 12 lettres, chiffres, espaces ou tirets.",
++  "invalid.country": "Pays : choisissez un pays de la liste.",
++  "invalid.comment": "Commentaire : 3 à 500 caractères.",
++  "invalid.rating": "Note : de 1 à 5.",
++  "invalid.reason": "Motif : 500 caractères au maximum.",
++  "invalid.qty": "Quantité : nombre entier de 0 à 20.",
++  "invalid.card": "Numéro de carte : 23 caractères au maximum.",
++  "invalid.couponCode": "Code promo : 32 caractères au maximum.",
++  "invalid.loyaltyPointsToRedeem": "Points : nombre entier, 0 ou plus.",
++  "invalid.search": "Recherche : 100 caractères au maximum.",
++  "invalid.price": "Prix : de 0,01 € à 100 000 €.",
++  "invalid.stock": "Stock : nombre entier de 0 à 100 000.",
++  "invalid.from": "Du : date obligatoire.",
++  "invalid.to": "Au : date obligatoire.",
++  "invalid.now": "Date et heure : format 2026-12-31T23:59:30+01:00.",
++  "error.VALIDATION_FIELDS": "Certains champs sont invalides. {fields}"
+ }
+diff --git a/src/main.js b/src/main.js
+index de589fd..dedc2c0 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -15,7 +15,10 @@ export async function bootstrap(root) {
+   let fetcher = (input, init) => window.fetch(input, init);
+   let transport = 'server';
+   if (mode === 'demo') {
+-    const { store, persistent } = createBrowserStore(safeStorage(() => window.localStorage));
++    const { store, persistent } = createBrowserStore(
++      safeStorage(() => window.localStorage),
++      navigator.locks ?? null,
++    );
+     fetcher = await createLocalFetcher({ store, basePath, origin: window.location.origin });
+     transport = persistent ? 'local' : 'local (mémoire)';
+   }
+@@ -46,6 +49,9 @@ export async function bootstrap(root) {
+   window.addEventListener('hashchange', () => {
+     void app.navigate(window.location.hash);
+   });
++  window.addEventListener('storage', (event) => {
++    void app.storageChanged(event.key);
++  });
+   await app.start();
+   return app;
+ }
+diff --git a/src/styles/main.css b/src/styles/main.css
+index fa3eada..02a2c81 100644
+--- a/src/styles/main.css
++++ b/src/styles/main.css
+@@ -55,6 +55,7 @@
+   --warning: #92400e;
+   --error: #b91c1c;
+   --sale: #b91c1c;
++  --on-sale: #ffffff;
+   --focus: #1e40af;
+   --radius: 1rem;
+   --radius-small: 0.5rem;
+@@ -82,6 +83,7 @@
+   --warning: #fbbf24;
+   --error: #fca5a5;
+   --sale: #fca5a5;
++  --on-sale: #111827;
+   --focus: #93c5fd;
+   --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+   --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.55);
+@@ -395,6 +397,14 @@ textarea {
+   width: 100%;
+   min-width: 0;
+ }
++input[aria-invalid='true'],
++textarea[aria-invalid='true'] {
++  border-color: var(--error);
++}
++.field__error {
++  color: var(--error);
++  font-size: 0.875rem;
++}
+ .check {
+   display: inline-flex;
+   gap: 0.5rem;
+@@ -417,6 +427,7 @@ legend {
+ }
+ .filters .muted,
+ .card .muted,
++.kpi .muted,
+ .summary-card .muted {
+   color: var(--light-text-on-section);
+ }
+@@ -485,7 +496,7 @@ legend {
+ .badge--sale {
+   position: static;
+   background: var(--sale);
+-  color: #ffffff;
++  color: var(--on-sale);
+ }
+ .pill {
+   display: inline-block;
+diff --git a/src/ui/app.js b/src/ui/app.js
+index cca3fd8..fb8d368 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -4,8 +4,14 @@ import { mount } from './core/html.js';
+ import { href, parseHash, PROTECTED } from './core/router.js';
+ import { webFault } from './faults.js';
+ import { detectLang, getLang, setI18nFaults, setLang, t } from '../i18n/index.js';
+-import { SORT_KEYS } from '../backend/schemas.js';
+-import { CONSENT_VERSION, defaultCatalog, emptyCheckout, Persisted } from './state.js';
++import { AddressSchema, SORT_KEYS } from '../backend/schemas.js';
++import {
++  CONSENT_VERSION,
++  defaultCatalog,
++  emptyCheckout,
++  Persisted,
++  STORAGE_PREFIX,
++} from './state.js';
+ import { adminView } from './views/admin.js';
+ import {
+   forbiddenView,
+@@ -21,7 +27,7 @@ import {
+ } from './views/account.js';
+ import { catalogView, compareView, productView } from './views/catalog.js';
+ import { cartView, checkoutView, confirmationView } from './views/checkout.js';
+-import { problemText } from './views/components.js';
++import { fieldMessages, invalidFields, problemText } from './views/components.js';
+ import { layout } from './views/layout.js';
+ import { invoiceView, orderDetailView, ordersView } from './views/orders.js';
+ 
+@@ -81,8 +87,8 @@ export class App {
+   pending = Promise.resolve();
+   /** One key per displayed quote: sending it twice returns the same order. */
+   orderKey = '';
+-  /** Quote on screen at the first click, to spot a double click that lands on a new total. */
+-  clickedQuote = null;
++  /** Checkout screen at the first click, to spot a double click that lands on another screen. */
++  clicked = { step: 0, quote: null };
+   constructor(deps) {
+     this.deps = deps;
+     this.persisted = new Persisted(deps.storage);
+@@ -101,6 +107,7 @@ export class App {
+       lang,
+       theme: prefs.theme === 'dark' ? 'dark' : 'light',
+       message: null,
++      invalid: {},
+       cart: [],
+       coupon: null,
+       shippingMethod: 'standard',
+@@ -168,14 +175,16 @@ export class App {
+   fail(error) {
+     if (error instanceof ApiProblem) {
+       this.state.problem = error.problem;
++      this.state.invalid = invalidFields(this.state, error.problem);
+       this.say(problemText(this.state, error.problem), true);
+       if (error.problem.code === 'AUTH_REQUIRED' && this.state.user) this.state.user = null;
+       return;
+     }
+     this.say(t('error.INTERNAL_ERROR'), true);
+   }
++  /** Shows a message until the next page (see `goTo` for a message about the next page). */
+   say(text, error = false) {
+-    this.state.message = { text, error };
++    this.state.message = { text, error, at: this.deps.location.hash };
+   }
+   async refreshSession() {
+     const [meta, me] = await Promise.all([
+@@ -209,6 +218,15 @@ export class App {
+         line.qty > 0,
+     );
+   }
++  /** Another tab changed the cart: show it here too, without losing what is being typed. */
++  async storageChanged(key) {
++    if (key !== null && key !== `${STORAGE_PREFIX}cart`) return;
++    this.state.cart = [];
++    this.restoreCart();
++    if (['cart', 'checkout'].includes(this.state.route.name))
++      await this.safe(() => this.refreshQuote());
++    this.render(false, true);
++  }
+   saveCart() {
+     if (this.state.cart.length)
+       this.persisted.write('cart', { lines: this.state.cart, updatedAt: this.today() });
+@@ -247,7 +265,7 @@ export class App {
+   // ---------- routing & rendering ----------
+   async navigate(hash) {
+     const route = parseHash(hash);
+-    const required = PROTECTED[route.name];
++    const required = Object.hasOwn(PROTECTED, route.name) ? PROTECTED[route.name] : undefined;
+     if (required && !this.state.user) {
+       this.afterLogin = hash || href('products');
+       this.state.route = { name: 'login', params: [] };
+@@ -256,7 +274,9 @@ export class App {
+     } else {
+       this.state.route = route;
+     }
++    if (this.state.message && this.state.message.at !== hash) this.state.message = null;
+     this.state.problem = null;
++    this.state.invalid = {};
+     this.state.data = {};
+     this.state.view = 'loading';
+     this.render(true);
+@@ -278,7 +298,8 @@ export class App {
+     doc.documentElement.classList.toggle('fault-no-focus', webFault(this.state, 'FAULT-A11Y-02'));
+     const active = doc.activeElement;
+     const key = active?.getAttribute('data-testid') ?? (active?.id ? `#${active.id}` : null);
+-    const view = VIEWS[this.state.route.name] ?? notFoundView;
++    const { name } = this.state.route;
++    const view = Object.hasOwn(VIEWS, name) ? VIEWS[name] : notFoundView;
+     mount(this.deps.root, layout(this.state, view(this.state)));
+     for (const [selector, value] of typed) {
+       const field = this.deps.root.querySelector(selector);
+@@ -478,13 +499,19 @@ export class App {
+     }
+   }
+   // ---------- events ----------
+-  /** The second click of a double click must not accept a total that has just changed. */
++  /**
++   * The second click of a double click must not validate a checkout screen the customer has not
++   * seen: the next step, or a total that has just changed.
++   */
+   guardDoubleClick(event) {
+-    if (event.detail <= 1) this.clickedQuote = this.state.quote;
+-    else if (
+-      this.clickedQuote !== this.state.quote &&
+-      event.target?.closest('[data-testid="place-order"]')
+-    )
++    const { step } = this.state.checkout;
++    const { quote } = this.state;
++    if (event.detail <= 1) {
++      this.clicked = { step, quote };
++      return;
++    }
++    const button = event.target?.closest('[data-form="checkoutStep"] button:not([type="button"])');
++    if (button && (this.clicked.step !== step || (step === 3 && this.clicked.quote !== quote)))
+       event.preventDefault();
+   }
+   async onClick(event) {
+@@ -492,6 +519,11 @@ export class App {
+     const target = event.target?.closest('[data-act]');
+     if (!target) return;
+     const act = target.dataset.act ?? '';
++    if (act === 'skip') {
++      event.preventDefault();
++      this.deps.root.querySelector('main')?.focus();
++      return;
++    }
+     const id = target.dataset.id ?? '';
+     const actions = {
+       add: () => this.addToCart(Number(id), 1),
+@@ -707,8 +739,10 @@ export class App {
+     };
+     const handler = handlers[kind];
+     if (!handler) return;
++    this.state.invalid = {};
+     const ok = await this.safe(handler);
+     this.render(false, !ok || this.state.message?.error === true);
++    this.deps.root.querySelector(`[data-form="${kind}"] [aria-invalid="true"]`)?.focus();
+   }
+   async onChange(event) {
+     const input = event.target;
+@@ -734,6 +768,7 @@ export class App {
+     this.state.view = this.state.data.empty ? 'empty' : 'ready';
+   }
+   goTo(hash) {
++    if (this.state.message) this.state.message.at = hash;
+     this.deps.location.hash = hash;
+     this.track(this.navigate(hash));
+   }
+@@ -807,12 +842,14 @@ export class App {
+   async checkoutStep(values) {
+     const c = this.state.checkout;
+     if (c.step === 0) {
+-      const required = ['firstName', 'lastName', 'address', 'city', 'zip'];
+-      if (
+-        required.some((name) => !values(name).trim()) ||
+-        !/^[\p{L}\p{N} -]{3,12}$/u.test(values('zip'))
+-      ) {
+-        this.say(t('checkout.missing'), true);
++      const names = ['firstName', 'lastName', 'address', 'city', 'zip', 'country'];
++      const checked = AddressSchema.safeParse(
++        Object.fromEntries(names.map((name) => [name, values(name)])),
++      );
++      if (!checked.success) {
++        const invalid = fieldMessages(checked.error.issues);
++        this.state.invalid = invalid;
++        this.say(t('checkout.missing', { fields: Object.values(invalid).join(' ') }), true);
+         return;
+       }
+       this.state.checkout = {
+diff --git a/src/ui/core/router.js b/src/ui/core/router.js
+index 85df541..b7885b3 100644
+--- a/src/ui/core/router.js
++++ b/src/ui/core/router.js
+@@ -11,12 +11,18 @@ export const PROTECTED = {
+ };
+ 
+ export function parseHash(hash) {
+-  const parts = hash
+-    .replace(/^#\/?/, '')
+-    .replace(/\?.*$/, '')
+-    .split('/')
+-    .filter(Boolean)
+-    .map((part) => decodeURIComponent(part));
++  let parts;
++  try {
++    parts = hash
++      .replace(/^#\/?/, '')
++      .replace(/\?.*$/, '')
++      .split('/')
++      .filter(Boolean)
++      .map((part) => decodeURIComponent(part));
++  } catch {
++    // Malformed address (e.g. `#/%`): "page not found", like any unknown address.
++    parts = ['not-found'];
++  }
+   const [name = 'products', ...params] = parts;
+   return { name, params };
+ }
+diff --git a/src/ui/views/catalog.js b/src/ui/views/catalog.js
+index d2233e7..e6c0515 100644
+--- a/src/ui/views/catalog.js
++++ b/src/ui/views/catalog.js
+@@ -253,6 +253,7 @@ export function productView(state) {
+                   minlength="3"
+                   maxlength="500"
+                   required
++                  ${attr('aria-invalid', state.invalid?.comment ? 'true' : null)}
+                 ></textarea>
+               </div>
+               <button class="btn" data-testid="${TID.reviewSubmit}">
+diff --git a/src/ui/views/components.js b/src/ui/views/components.js
+index b90798a..efc2267 100644
+--- a/src/ui/views/components.js
++++ b/src/ui/views/components.js
+@@ -85,9 +85,32 @@ export const emptyState = (title, detail, action = true) =>
+     ${action ? html`<a class="btn" href="${href('products')}">${t('common.continueShopping')}</a>` : ''}
+   </div>`;
+ 
++/** One sentence per invalid field, from the issues of the API (or of its schemas). */
++export function fieldMessages(issues) {
++  const messages = {};
++  for (const { path, message } of issues) {
++    const name = String(path).split(/[.,]/).pop() ?? '';
++    const label = `form.${name}`;
++    if (messages[name]) continue;
++    if (message === 'Too short (min 1)' && t(label) !== label)
++      messages[name] = t('invalid.required', { field: t(label) });
++    else {
++      const key = message === 'incomplete-address' ? 'invalid.addressParts' : `invalid.${name}`;
++      if (t(key) !== key) messages[name] = t(key);
++    }
++  }
++  return messages;
++}
++
++/** Invalid fields of a refused request, empty when the account hides error details. */
++export const invalidFields = (state, problem) =>
++  webFault(state, 'FAULT-ERR-02') ? {} : fieldMessages(problem.errors ?? []);
++
+ export function problemText(state, problem) {
+   if (!problem) return '';
+   if (webFault(state, 'FAULT-ERR-02')) return 'Error';
++  const fields = Object.values(fieldMessages(problem.errors ?? []));
++  if (fields.length) return t('error.VALIDATION_FIELDS', { fields: fields.join(' ') });
+   const key = `error.${problem.code}`;
+   const translated = t(
+     key,
+@@ -109,22 +132,29 @@ export const errorBox = (state, problem) =>
+ /** Field with an explicit label (FAULT-A11Y-01 removes the label for a11y_user). */
+ export function field(state, options) {
+   const idAttr = `f-${options.name}`;
++  const invalid = state.invalid?.[options.name];
++  const describedBy = [invalid && `${idAttr}-error`, options.hint && `${idAttr}-hint`]
++    .filter(Boolean)
++    .join(' ');
+   const input = html`<input
+     id="${idAttr}"
+     name="${options.name}"
+     type="${options.type ?? 'text'}"
+     value="${options.value ?? ''}"
+-    ${attr('data-testid', options.testid)}${attr('required', options.required ?? false)}${attr('autocomplete', options.autocomplete)}${attr('aria-describedby', options.hint ? `${idAttr}-hint` : null)}${options.extra ?? ''}
++    ${attr('data-testid', options.testid)}${attr('required', options.required ?? false)}${attr('autocomplete', options.autocomplete)}${attr('aria-invalid', invalid ? 'true' : null)}${attr('aria-describedby', describedBy || null)}${options.extra ?? ''}
+   />`;
+   const hint = options.hint
+     ? html`<small id="${idAttr}-hint" class="muted">${options.hint}</small>`
+     : '';
++  const error = invalid
++    ? html`<small id="${idAttr}-error" class="field__error">${invalid}</small>`
++    : '';
+   if (webFault(state, 'FAULT-A11Y-01'))
+-    return html`<div class="field"><span>${options.label}</span>${input}${hint}</div>`;
++    return html`<div class="field"><span>${options.label}</span>${input}${error}${hint}</div>`;
+   return html`<div class="field">
+     <label for="${idAttr}"
+       >${options.label}${options.required ? html` <span aria-hidden="true">*</span>` : ''}</label
+-    >${input}${hint}
++    >${input}${error}${hint}
+   </div>`;
+ }
+ 
+diff --git a/src/ui/views/layout.js b/src/ui/views/layout.js
+index ec0dec4..2c72746 100644
+--- a/src/ui/views/layout.js
++++ b/src/ui/views/layout.js
+@@ -199,7 +199,7 @@ function consentBanner(state) {
+ }
+ 
+ export function layout(state, content) {
+-  return html`<a class="skip-link" href="#main">${t('nav.skip')}</a>
++  return html`<a class="skip-link" href="#main" data-act="skip">${t('nav.skip')}</a>
+     <header class="site-header">
+       <a class="logo" href="${href('products')}" data-testid="${TID.logo}">QA Demo Store</a>
+       ${nav(state)} ${tools(state)}
+diff --git a/tests/backend/account-admin.test.js b/tests/backend/account-admin.test.js
+index d607400..a993818 100644
+--- a/tests/backend/account-admin.test.js
++++ b/tests/backend/account-admin.test.js
+@@ -1,4 +1,5 @@
+ import { describe, expect, it } from 'vitest';
++import { C } from '../../src/backend/index.js';
+ import { directClient, loggedIn, makeDeps, placeOrder, quoteBody } from './harness.js';
+ 
+ describe('API-ACC profile, loyalty and privacy rights', () => {
+@@ -298,6 +299,37 @@ describe('API-SYS demo endpoints and meta', () => {
+     await client.request('POST', '/auth/login', { username: 'standard_user', password: 'demo123' });
+     expect((await placeOrder(client)).body.id).toBe('ORD-16-000002');
+   });
++  it('API-ACC-04 nothing in the database names a deleted customer any more', async () => {
++    const client = directClient();
++    await client.init();
++    await client.request('POST', '/auth/register', {
++      firstName: 'Zoe',
++      lastName: 'Test',
++      email: 'zoe@example.com',
++      username: 'zoe_unique',
++      password: 'secret123',
++      confirm: 'secret123',
++      terms: true,
++    });
++    expect((await placeOrder(client)).status).toBe(201);
++    await client.request('POST', '/quotes', quoteBody());
++    const dump = async () =>
++      JSON.stringify(
++        await Promise.all(Object.values(C).map((name) => client.deps.store.list(name))),
++      );
++    expect(await dump()).toContain('zoe_unique');
++    expect((await client.request('DELETE', '/me', { password: 'secret123' })).status).toBe(204);
++    expect(await dump()).not.toContain('zoe_unique');
++  });
++  it('API-ADM-04 the purge removes replay keys left by deleted accounts and orders', async () => {
++    const admin = await loggedIn('admin_user', 'admin123');
++    const customer = await loggedIn('standard_user', 'demo123', admin.deps);
++    const order = (await placeOrder(customer)).body;
++    const { store } = admin.deps;
++    await store.put('idempotency', { id: 'gone_user:key-0001', orderId: 'ORD-MISSING' });
++    await admin.request('POST', '/admin/privacy/purge');
++    expect((await store.list('idempotency')).map((entry) => entry.orderId)).toEqual([order.id]);
++  });
+   it('API-SYS-04 reset without body nor previous settings', async () => {
+     const client = directClient();
+     await client.init();
+diff --git a/tests/backend/checkout-orders.test.js b/tests/backend/checkout-orders.test.js
+index 34adf9d..7aaccc5 100644
+--- a/tests/backend/checkout-orders.test.js
++++ b/tests/backend/checkout-orders.test.js
+@@ -204,6 +204,17 @@ describe('API-CHK quotes and orders', () => {
+       (await admin.request('PATCH', '/admin/orders/ORD-NOPE/status', { status: 'Shipped' })).status,
+     ).toBe(404);
+   });
++  it('ENG-TIME-01 invoice and review dates use the Paris calendar after midnight', async () => {
++    const client = await loggedIn();
++    await client.request('POST', '/demo/clock', { now: '2026-07-01T00:30:00+02:00' });
++    await client.request('POST', '/auth/login', { username: 'standard_user', password: 'demo123' });
++    const order = (await placeOrder(client)).body;
++    const invoice = (await client.request('GET', `/orders/${order.id}/invoice`)).body;
++    expect(invoice.issuedAt).toBe('2026-07-01');
++    await client.request('POST', '/products/18/reviews', { rating: 5, comment: 'Parfait' });
++    const { reviews } = (await client.request('GET', '/products/18')).body;
++    expect(reviews.map((review) => review.date)).toContain('2026-07-01');
++  });
+   it('API-ORD-02 refund requires a return request', async () => {
+     const admin = await loggedIn('admin_user', 'admin123');
+     await admin.request('POST', '/demo/reset', { scenario: 'order-history' });
+diff --git a/tests/backend/local-backend.test.js b/tests/backend/local-backend.test.js
+index 73c67fe..3c2128d 100644
+--- a/tests/backend/local-backend.test.js
++++ b/tests/backend/local-backend.test.js
+@@ -78,4 +78,32 @@ describe('LOCAL-BE in-page back-end', () => {
+     expect(logout.headers.get('x-session-token')).toBe('');
+     expect(await logout.text()).toBe('');
+   });
++
++  it('LOCAL-BE-04 two tabs share their data instead of overwriting each other', async () => {
++    const backing = storage();
++    const requests = [];
++    const locks = {
++      request: (name, work) => {
++        requests.push(name);
++        return work();
++      },
++    };
++    const tabs = [createBrowserStore(backing, locks), createBrowserStore(backing, locks)];
++    const put = ({ store }, id) => store.transaction(() => store.put('notes', { id }));
++    const ids = ({ store }) =>
++      store.transaction(async () => (await store.list('notes')).map((note) => note.id));
++    await put(tabs[0], 'a');
++    await put(tabs[1], 'b');
++    expect(await ids(tabs[0])).toEqual(['a', 'b']);
++    expect(await ids(tabs[1])).toEqual(['a', 'b']);
++    expect(new Set(requests)).toEqual(new Set([DB_KEY]));
++
++    // Erased or unreadable data: the tab keeps its own copy, and writes it again.
++    backing.map.delete(DB_KEY);
++    expect(await ids(tabs[0])).toEqual(['a', 'b']);
++    backing.map.set(DB_KEY, '{oops');
++    expect(await ids(tabs[0])).toEqual(['a', 'b']);
++    await put(tabs[0], 'c');
++    expect(await ids(tabs[1])).toEqual(['a', 'b', 'c']);
++  });
+ });
+diff --git a/tests/ui/bootstrap.test.js b/tests/ui/bootstrap.test.js
+index d05dbc2..96b8500 100644
+--- a/tests/ui/bootstrap.test.js
++++ b/tests/ui/bootstrap.test.js
+@@ -12,6 +12,14 @@ describe('WEB-BOOT start-up', () => {
+     window.location.hash = '#/privacy';
+     window.dispatchEvent(new HashChangeEvent('hashchange'));
+     await vi.waitFor(() => expect(root.querySelector('[data-view="privacy"]')).not.toBeNull());
++    window.localStorage.setItem(
++      'qads2:cart',
++      JSON.stringify({ lines: [{ productId: 18, qty: 3 }], updatedAt: app.today() }),
++    );
++    window.dispatchEvent(new StorageEvent('storage', { key: 'qads2:cart' }));
++    await vi.waitFor(() =>
++      expect(root.querySelector('[data-testid="cart-badge"]')?.textContent).toBe('3'),
++    );
+     const click = vi
+       .spyOn(HTMLAnchorElement.prototype, 'click')
+       .mockImplementation(() => undefined);
+diff --git a/tests/ui/checkout.test.js b/tests/ui/checkout.test.js
+index fba9682..86c9b77 100644
+--- a/tests/ui/checkout.test.js
++++ b/tests/ui/checkout.test.js
+@@ -215,25 +215,78 @@ describe('WEB-CHK checkout', () => {
+     expect(h.maybe('cart-total')).toBeNull();
+     expect(await ordersOf(h)).toHaveLength(0);
+   });
+-  it('WEB-CHK-04 the second click of a double click never accepts a new total', async () => {
++  it('WEB-CHK-06 the second click of a double click never validates another screen', async () => {
+     const h = await startApp();
+     await h.login();
+     await cartWith(h, [18]);
+-    await reachReview(h);
+-    const click = (detail) => {
+-      const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail });
+-      h.$('place-order').dispatchEvent(event);
+-      return event.defaultPrevented;
++    await h.go('#/checkout');
++    const form = () => h.root.querySelector('[data-form="checkoutStep"]');
++    /** Clicks like a browser: the form is sent unless the application prevents it. */
++    const click = async (detail) => {
++      let sent = false;
++      form().addEventListener('submit', () => (sent = true), { once: true });
++      const button = h.maybe('place-order') ?? h.$('checkout-next');
++      button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
++      await h.settle();
++      return sent;
+     };
+-    // jsdom also submits the form: only the default action matters here.
+-    h.api.injection.fail = { orders: 503 };
+-    expect(click(1)).toBe(false);
+-    expect(click(2)).toBe(false);
+-    await h.settle();
+-    h.app.state.quote = { ...h.app.state.quote };
+-    expect(click(2)).toBe(true);
+-    expect(click(1)).toBe(false);
+-    await h.settle();
++    expect(await click(1)).toBe(true);
++    expect(await click(2)).toBe(false);
++    expect(await click(1)).toBe(true);
++    h.fill('[data-testid="payment-card"]', '4242 4242 4242 4242');
++    expect(await click(1)).toBe(true);
++    expect(await click(2)).toBe(false);
++    expect(h.$('checkout-step-review').getAttribute('aria-current')).toBe('step');
++    expect(await ordersOf(h)).toHaveLength(0);
++
++    // Same rule for a total that changes between the two clicks.
++    const product = await h.store.get('products', '18');
++    await h.store.put('products', { ...product, price: 9990 });
++    expect(await click(1)).toBe(true);
++    expect(await click(2)).toBe(false);
++    expect(await ordersOf(h)).toHaveLength(0);
++    expect(await click(1)).toBe(true);
++    expect(await ordersOf(h)).toHaveLength(1);
++  });
++  it('WEB-FORM-01 an invalid field is named, marked and focused', async () => {
++    const h = await startApp();
++    await h.login();
++    await cartWith(h, [18]);
++    await h.go('#/checkout');
++    h.fill('[data-testid="checkout-address"]', 'ab');
++    h.fill('[data-testid="checkout-field-city"]', '');
++    await h.submit('[data-form="checkoutStep"]');
++    expect(h.message()).toBe(
++      'Complétez tous les champs obligatoires. Adresse : 3 à 120 caractères. Ville : champ obligatoire.',
++    );
++    const address = h.$('checkout-address');
++    expect(address.getAttribute('aria-invalid')).toBe('true');
++    const error = document.getElementById(address.getAttribute('aria-describedby'));
++    expect(error.textContent).toBe('Adresse : 3 à 120 caractères.');
++    expect(document.activeElement).toBe(address);
++    expect(h.$('checkout-field-zip').hasAttribute('aria-invalid')).toBe(false);
++
++    h.fill('[data-testid="checkout-address"]', '1 rue du Test');
++    h.fill('[data-testid="checkout-field-city"]', 'Lyon');
++    await h.submit('[data-form="checkoutStep"]');
++    expect(h.$('checkout-step-delivery').getAttribute('aria-current')).toBe('step');
++  });
++  it('WEB-CART-05 a cart changed in another tab is updated here', async () => {
++    const h = await startApp();
++    await cartWith(h, [18]);
++    h.storage.setItem(
++      'qads2:cart',
++      JSON.stringify({ lines: [{ productId: 18, qty: 2 }], updatedAt: '2026-10-12' }),
++    );
++    await h.app.storageChanged('qads2:prefs');
++    expect(h.text('cart-badge')).toBe('1');
++    await h.app.storageChanged('qads2:cart');
++    expect(h.text('cart-badge')).toBe('2');
++    expect(h.$('cart-qty-18').value).toBe('2');
++    await h.go('#/products');
++    h.storage.removeItem('qads2:cart');
++    await h.app.storageChanged(null);
++    expect(h.text('cart-badge')).toBe('0');
+   });
+   it('WEB-CHK-05 sending the order twice creates a single order', async () => {
+     const h = await startApp();
+diff --git a/tests/ui/core.test.js b/tests/ui/core.test.js
+index 0aaaf77..f0e18f3 100644
+--- a/tests/ui/core.test.js
++++ b/tests/ui/core.test.js
+@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
+ import { ApiClient, ApiProblem } from '../../src/client/api-client.js';
+ import { attr, escapeHtml, html, mount, SafeHtml } from '../../src/ui/core/html.js';
+ import { href, parseHash } from '../../src/ui/core/router.js';
++import { startApp } from './harness.js';
+ import {
+   detectLang,
+   formatDate,
+@@ -187,4 +188,31 @@ describe('WEB-CORE api client', () => {
+     const none = new Persisted(null);
+     expect(none.read('a', 'fallback')).toBe('fallback');
+   });
++
++  it('WEB-NAV-01 a malformed or unknown address shows "page not found"', async () => {
++    expect(parseHash('#/%')).toEqual({ name: 'not-found', params: [] });
++    expect(parseHash('#/products/%E0%A4%A')).toEqual({ name: 'not-found', params: [] });
++    for (const hash of ['#/%', '#/unknown', '#/constructor']) {
++      const h = await startApp({ hash });
++      expect(h.$('view').textContent).toContain('Page introuvable');
++    }
++  });
++  it('WEB-NAV-02 the skip link moves the focus to the content', async () => {
++    const h = await startApp();
++    await h.clickSelector('.skip-link');
++    expect(document.activeElement).toBe(h.root.querySelector('main'));
++    expect(h.location.hash).toBe('#/products');
++    expect(h.$('view').dataset.view).toBe('products');
++  });
++  it('WEB-NAV-03 a message disappears on the next page, unless it announces that page', async () => {
++    const h = await startApp();
++    await h.go('#/products/999');
++    expect(h.message()).toContain("n'existe pas");
++    await h.go('#/cart');
++    expect(h.message()).toBe('');
++    await h.login();
++    expect(h.message()).toContain('Bienvenue');
++    await h.go('#/orders');
++    expect(h.message()).toBe('');
++  });
+ });
+diff --git a/tests/ui/design-tokens.test.js b/tests/ui/design-tokens.test.js
+index fa69385..51294f8 100644
+--- a/tests/ui/design-tokens.test.js
++++ b/tests/ui/design-tokens.test.js
+@@ -43,6 +43,7 @@ const PAIRS = [
+   ['success', 'background'],
+   ['success', 'section-bg'],
+   ['warning', 'background'],
++  ['on-sale', 'sale'],
+ ];
+ 
+ describe('DESIGN-01 mandated palette (instructions.txt)', () => {
