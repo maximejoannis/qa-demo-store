@@ -1,9 +1,18 @@
-import { toProblem, validationError } from './errors.js';
+import { ApiError, toProblem, validationError } from './errors.js';
 
 export function parse(schema, value) {
   const result = schema.safeParse(value);
   if (!result.success) throw validationError(result.error);
   return result.data;
+}
+
+/** Decodes a path segment; a malformed one (e.g. `%E0%A4%A`) is a client error, not a crash. */
+function decodeSegment(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    throw new ApiError(400, 'BAD_REQUEST', 'The request was rejected');
+  }
 }
 
 export function matchRoute(routes, method, path) {
@@ -16,7 +25,7 @@ export function matchRoute(routes, method, path) {
     const matches = pattern.every((part, index) => {
       const segment = segments[index] ?? '';
       if (part.startsWith(':')) {
-        params[part.slice(1)] = decodeURIComponent(segment);
+        params[part.slice(1)] = decodeSegment(segment);
         return true;
       }
       return part === segment;

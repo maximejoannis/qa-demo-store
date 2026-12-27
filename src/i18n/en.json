@@ -120,6 +120,7 @@
   "checkout.step.payment": "Payment",
   "checkout.step.review": "Review",
   "checkout.title": "Checkout",
+  "checkout.totalUpdated": "The total was recalculated. Check it, then place the order.",
   "common.continueShopping": "Continue shopping",
   "common.dismiss": "Dismiss notification",
   "compare.add": "Compare",

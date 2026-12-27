@@ -2,6 +2,15 @@ import { parisDate } from '../engine/index.js';
 import { ApiError } from './errors.js';
 import { C } from './types.js';
 
+/** Collection behind each identifier prefix: a deterministic identifier never reuses an existing one. */
+const ID_COLLECTIONS = new Map([
+  ['ORD-', C.orders],
+  ['Q-', C.quotes],
+  ['REV-', C.reviews],
+  ['ALERT-', C.stockAlerts],
+  ['CONSENT-', C.consents],
+]);
+
 const BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 /** Per-request context: clock, identifiers, current user and helpers. */
@@ -40,9 +49,15 @@ export class Context {
   async newId(prefix, length = 10) {
     const meta = await this.store.get(C.meta, 'ids');
     if (meta?.seed !== undefined && meta.seed !== null) {
-      const counter = (meta.counter ?? 0) + 1;
+      const collection = ID_COLLECTIONS.get(prefix);
+      let counter = meta.counter ?? 0;
+      let id;
+      do {
+        counter += 1;
+        id = `${prefix}${meta.seed.toString(36).toUpperCase()}-${String(counter).padStart(6, '0')}`;
+      } while (collection && (await this.store.get(collection, id)));
       await this.store.put(C.meta, { ...meta, counter });
-      return `${prefix}${meta.seed.toString(36).toUpperCase()}-${String(counter).padStart(6, '0')}`;
+      return id;
     }
     const hex = this.deps.crypto.randomHex(length);
     const chars = (hex.match(/../g) ?? []).map(

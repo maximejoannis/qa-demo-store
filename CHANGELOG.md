@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.2 — 2026-12-27
+
+Corrige les 5 écarts majeurs EC-01 à EC-05 de `docs/specs/ECARTS_ET_QUESTIONS.md`. Aucun `data-testid`, aucune route et aucun code d'erreur ne change.
+
+### Corrigé
+
+- **EC-01** : une carte `constructor` ou une adresse mal encodée n'arrête plus l'API Node. La réponse est `INVALID_CARD` (422) ou `BAD_REQUEST` (400). Toute autre erreur imprévue renvoie `INTERNAL_ERROR` (500) et le serveur continue.
+- **EC-02** : un double clic sur « Commander » crée une seule commande. L'interface envoie la même `Idempotency-Key` tant que le devis affiché ne change pas.
+- **EC-03** : l'interface commande avec le devis affiché. Si le prix a changé ou si le devis a expiré, elle affiche le nouveau total et attend une nouvelle validation.
+- **EC-04** : avec une graine, recharger la page ne réutilise plus le numéro d'une commande existante.
+- **EC-05** : l'étape Livraison affiche le pays de l'adresse.
+
+### À savoir pour les tests automatisés
+
+- Après 15 minutes sur le tunnel, le premier clic sur « Commander » affiche « Le devis a expiré ». Il faut cliquer une seconde fois.
+- Avec `?seed=42`, la suite des numéros reste identique sur des données neuves ou réinitialisées. Sur des données existantes, les numéros déjà pris sont sautés.
+
 ## 2.0.1 — 2026-10-18
 
 ### Corrigé

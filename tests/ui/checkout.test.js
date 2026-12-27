@@ -10,6 +10,19 @@ async function cartWith(h, ids) {
   await h.go('#/cart');
 }
 
+/** Goes through the address, delivery and payment steps, up to the review. */
+async function reachReview(h) {
+  await h.go('#/checkout');
+  await h.submit('[data-form="checkoutStep"]');
+  await h.submit('[data-form="checkoutStep"]');
+  h.fill('[data-testid="payment-card"]', '4242 4242 4242 4242');
+  await h.submit('[data-form="checkoutStep"]');
+}
+
+/** Orders created by the test (the demo data also contains older ones). */
+const ordersOf = async (h) =>
+  (await h.store.list('orders')).filter((order) => order.date.startsWith('2026-10-12'));
+
 describe('WEB-CART cart and quote', () => {
   it('WEB-CART-01 server-computed totals, VAT lines and delivery estimate', async () => {
     const h = await startApp();
@@ -160,5 +173,94 @@ describe('WEB-CHK checkout', () => {
     await h.login();
     await h.go('#/checkout');
     expect(h.$('view').textContent).toContain('Votre panier est vide');
+  });
+  it('WEB-CHK-04 a price change is shown and must be confirmed again', async () => {
+    const h = await startApp();
+    await h.login();
+    await cartWith(h, [18]);
+    await reachReview(h);
+    expect(h.text('cart-total')).toBe('37,80 €');
+    const product = await h.store.get('products', '18');
+    await h.store.put('products', { ...product, price: 9990 });
+
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.message()).toBe(
+      'Les prix ont changé (nouveau total : 99,90 €). Vérifiez votre panier.',
+    );
+    expect(h.$('view').dataset.view).toBe('checkout');
+    expect(h.text('cart-total')).toBe('99,90 €');
+    expect(await ordersOf(h)).toHaveLength(0);
+
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.$('view').dataset.view).toBe('confirmation');
+    expect((await ordersOf(h)).map((order) => order.totals.total)).toEqual([9990]);
+  });
+  it('WEB-CHK-04 an expired quote or a missing total also needs a new confirmation', async () => {
+    const h = await startApp();
+    await h.login();
+    await cartWith(h, [18]);
+    await reachReview(h);
+    await h.api.post('/demo/clock', { now: '2026-10-12T10:15:00+02:00' });
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.message()).toContain('Le devis a expiré');
+
+    h.app.state.quote = null;
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.message()).toContain('Le total a été recalculé');
+    expect(h.text('cart-total')).toBe('37,80 €');
+
+    h.app.state.quote = null;
+    h.api.injection.fail = { quotes: 503 };
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.maybe('cart-total')).toBeNull();
+    expect(await ordersOf(h)).toHaveLength(0);
+  });
+  it('WEB-CHK-04 the second click of a double click never accepts a new total', async () => {
+    const h = await startApp();
+    await h.login();
+    await cartWith(h, [18]);
+    await reachReview(h);
+    const click = (detail) => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail });
+      h.$('place-order').dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    // jsdom also submits the form: only the default action matters here.
+    h.api.injection.fail = { orders: 503 };
+    expect(click(1)).toBe(false);
+    expect(click(2)).toBe(false);
+    await h.settle();
+    h.app.state.quote = { ...h.app.state.quote };
+    expect(click(2)).toBe(true);
+    expect(click(1)).toBe(false);
+    await h.settle();
+  });
+  it('WEB-CHK-05 sending the order twice creates a single order', async () => {
+    const h = await startApp();
+    await h.login();
+    await cartWith(h, [18]);
+    await reachReview(h);
+    const form = h.root.querySelector('[data-form="checkoutStep"]');
+    for (let time = 0; time < 2; time += 1)
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await h.settle();
+    expect(h.$('view').dataset.view).toBe('confirmation');
+    const orders = await ordersOf(h);
+    expect(orders).toHaveLength(1);
+    expect(h.text('order-number')).toBe(orders[0].id);
+  });
+  it('WEB-CHK-01 the delivery step shows the country of the address', async () => {
+    const h = await startApp();
+    await h.login();
+    await cartWith(h, [18]);
+    await h.go('#/checkout');
+    h.fill('[data-testid="checkout-field-country"]', 'DE');
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.$('shipping-country').value).toBe('DE');
+    await h.change('[data-testid="shipping-country"]', 'BE');
+    expect(h.$('shipping-country').value).toBe('BE');
+    await h.submit('[data-form="checkoutStep"]');
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.$('view').textContent).toContain('Belgique');
   });
 });

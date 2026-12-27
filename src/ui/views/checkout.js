@@ -14,7 +14,7 @@ const countryOptions = (selected) =>
     selected,
   );
 
-function deliveryChoice(state) {
+function deliveryChoice(state, country) {
   return html`<div class="field">
       <label for="shipping">${t('cart.shipping')}</label
       ><select id="shipping" name="shipping" data-ship data-testid="${TID.shippingMethod}">
@@ -27,7 +27,7 @@ function deliveryChoice(state) {
     <div class="field">
       <label for="country">${t('cart.country')}</label
       ><select id="country" name="country" data-country data-testid="${TID.shippingCountry}">
-        ${countryOptions(state.country)}
+        ${countryOptions(country)}
       </select>
     </div>`;
 }
@@ -115,7 +115,9 @@ export function cartView(state) {
           <button class="btn" data-testid="${TID.couponApply}">${t('cart.applyCoupon')}</button>
           ${state.coupon ? html`<button type="button" class="btn btn--ghost" data-act="removeCoupon" data-testid="${TID.couponRemove}">${t('cart.removeCoupon', { code: state.coupon })}</button>` : ''}
         </form>
-        <form class="inline-form" data-form="delivery">${deliveryChoice(state)}</form>
+        <form class="inline-form" data-form="delivery">
+          ${deliveryChoice(state, state.country)}
+        </form>
         ${deliveryEstimate(state)}
         <p class="muted">${t('cart.coupons')}</p>
       </div>
@@ -165,7 +167,7 @@ export function checkoutView(state) {
   </fieldset>`;
   const delivery = html`<fieldset>
     <legend>${t('checkout.step.delivery')}</legend>
-    ${deliveryChoice(state)} ${deliveryEstimate(state)}
+    ${deliveryChoice(state, c.country)} ${deliveryEstimate(state)}
     ${
       loyalty
         ? html`<div class="field">

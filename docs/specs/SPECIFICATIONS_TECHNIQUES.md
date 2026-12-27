@@ -2,7 +2,7 @@
 
 | Élément                  | Valeur                 |
 | ------------------------ | ---------------------- |
-| Version de l'application | 2.0.1                  |
+| Version de l'application | 2.0.2                  |
 | Commit analysé           | `de8becc` (18/10/2026) |
 | Date                     | 27/12/2026             |
 | Statut                   | Brouillon à valider    |
@@ -126,8 +126,7 @@ sequenceDiagram
 sequenceDiagram
   participant U as Interface
   participant B as POST /orders
-  U->>U: demande un nouveau devis
-  U->>B: quoteId, paiement, adresse, Idempotency-Key
+  U->>B: quoteId affiché, paiement, adresse, Idempotency-Key
   alt clé déjà utilisée par ce client
     B-->>U: 200, commande existante
   else
@@ -136,7 +135,13 @@ sequenceDiagram
     B->>B: stock, facture, points, commande
     B-->>U: 201, commande
   end
+  opt devis expiré ou total différent
+    B-->>U: 409
+    U->>U: nouveau devis, à valider
+  end
 ```
+
+L'interface crée une `Idempotency-Key` par devis affiché. Un double envoi porte donc la même clé.
 
 ### 3.3 Se connecter
 
@@ -250,7 +255,7 @@ Format `application/problem+json` : `type`, `title`, `status`, `code`, et selon 
 | Code                               | HTTP   | Déclencheur                                                                         | Origine |
 | ---------------------------------- | ------ | ----------------------------------------------------------------------------------- | ------- |
 | `VALIDATION_ERROR`                 | 400    | Champ absent, invalide ou inconnu                                                   | API     |
-| `BAD_REQUEST`                      | 400    | Corps JSON illisible                                                                | API     |
+| `BAD_REQUEST`                      | 400    | Corps JSON illisible, adresse mal encodée                                           | API     |
 | `INVALID_PERIOD`                   | 400    | Date de début après la date de fin                                                  | API     |
 | `IDEMPOTENCY_KEY_REQUIRED`         | 400    | En-tête `Idempotency-Key` absent ou invalide (8 à 80 lettres, chiffres, `_` ou `-`) | API     |
 | `INVALID_LINES`                    | 400    | Panier vide, trop long ou avec un doublon                                           | Moteur  |
@@ -307,10 +312,10 @@ Format `application/problem+json` : `type`, `title`, `status`, `code`, et selon 
 
 Les motifs `NOT_DELIVERED` et `DEADLINE_PASSED` accompagnent `RETURN_NOT_ALLOWED` et la simulation de retour.
 
-| ID          | Exigence                                                                                           | Source                                | Preuve    |
-| ----------- | -------------------------------------------------------------------------------------------------- | ------------------------------------- | --------- |
-| `ET-API-41` | Une erreur imprévue renvoie `INTERNAL_ERROR` sans détail. Deux cas échappent à cette règle (EC-01) | `src/backend/errors.js`, `toProblem`  | [Vérifié] |
-| `ET-API-42` | Une erreur annule toute la transaction, sauf le compteur d'échecs de connexion                     | `src/backend/store.js`, `transaction` | [Vérifié] |
+| ID          | Exigence                                                                                                  | Source                                | Preuve    |
+| ----------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------- |
+| `ET-API-41` | Une erreur imprévue renvoie `INTERNAL_ERROR` sans détail. Le serveur Node continue de répondre (`SEC-10`) | `src/backend/errors.js`, `toProblem`  | [Vérifié] |
+| `ET-API-42` | Une erreur annule toute la transaction, sauf le compteur d'échecs de connexion                            | `src/backend/store.js`, `transaction` | [Vérifié] |
 
 ## 6. Moteur de calcul
 
@@ -390,10 +395,10 @@ Un magasin de documents JSON, une collection par type.
 | `logs`        | `id`, `date`, `event`, `subject`                                                                                                                                                                                                                                                                                                        | Sujet pseudonyme                                                 |
 | `meta`        | `clock`, `scenario`, `ids`, `invoice`                                                                                                                                                                                                                                                                                                   | Horloge figée, scénario, graine, dernier numéro de facture       |
 
-| ID           | Exigence                                                                                                   | Source                                        | Preuve    |
-| ------------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- | --------- |
-| `ET-DATA-01` | Les transactions s'exécutent l'une après l'autre et s'annulent en cas d'erreur                             | `src/backend/store.js`, `MemoryDocumentStore` | [Vérifié] |
-| `ET-DATA-02` | Un identifiant est aléatoire, ou séquentiel si une graine est fixée : `ORD-<graine en base 36>-<compteur>` | `src/backend/context.js`, `newId`             | [Vérifié] |
+| ID           | Exigence                                                                                                                                                   | Source                                        | Preuve    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | --------- |
+| `ET-DATA-01` | Les transactions s'exécutent l'une après l'autre et s'annulent en cas d'erreur                                                                             | `src/backend/store.js`, `MemoryDocumentStore` | [Vérifié] |
+| `ET-DATA-02` | Un identifiant est aléatoire, ou séquentiel si une graine est fixée : `ORD-<graine en base 36>-<compteur>`. Un identifiant existant n'est jamais réutilisé | `src/backend/context.js`, `newId`             | [Vérifié] |
 
 ## 8. État, navigation et URL
 
@@ -469,6 +474,7 @@ Les comptes de démo utilisent 1 000 itérations dans les deux modes, car leurs 
 | `SEC-03`    | Une écriture sans `X-Requested-With: qads` reçoit 403                                                                                                         | `server/app.js`, `createQadsServer`  | [Vérifié]         |
 | `SEC-05`    | 600 requêtes par minute et par adresse IP, 10 connexions par minute, puis 429 avec `Retry-After: 60`                                                          | `server/app.js`, `createRateLimiter` | [Vérifié]         |
 | `SEC-09`    | Les journaux contiennent un pseudonyme de 16 caractères, jamais l'identifiant ni le mot de passe                                                              | `src/backend/context.js`, `log`      | [Vérifié]         |
+| `SEC-10`    | Une requête anormale reçoit une erreur normalisée et n'arrête jamais le serveur                                                                               | `server/app.js`, `createQadsServer`  | [Vérifié]         |
 | `ET-SEC-01` | Le serveur Node écoute seulement `127.0.0.1`                                                                                                                  | `server/start.js`, `main`            | [Lu dans le code] |
 | `ET-SEC-02` | Réponses avec `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` et une CSP fermée                                                            | `server/app.js`, `SECURITY_HEADERS`  | [Vérifié]         |
 
@@ -490,13 +496,13 @@ En développement, Vite ajoute `'unsafe-inline'` aux styles et les connexions `w
 
 ## 12. Outils QA
 
-| Outil               | Commande                                 | Effet                                                                          |
-| ------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| Scénario            | `POST /demo/reset`                       | Recharge un des 6 jeux de données                                              |
-| Horloge             | `POST /demo/clock`, `DELETE /demo/clock` | Pilote promotions, codes, retours, livraison, points, purge, devis et sessions |
-| Identifiants        | `POST /demo/ids`                         | Suite prévisible. Le compteur revient à 0 à chaque appel (EC-04)               |
-| Latence, pannes     | Client de la page                        | Agit avant l'appel                                                             |
-| Défauts volontaires | Compte connecté                          | 14 défauts, 6 profils                                                          |
+| Outil               | Commande                                 | Effet                                                                                               |
+| ------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Scénario            | `POST /demo/reset`                       | Recharge un des 6 jeux de données                                                                   |
+| Horloge             | `POST /demo/clock`, `DELETE /demo/clock` | Pilote promotions, codes, retours, livraison, points, purge, devis et sessions                      |
+| Identifiants        | `POST /demo/ids`                         | Suite prévisible. Le compteur revient à 0 à chaque appel, et les identifiants déjà pris sont sautés |
+| Latence, pannes     | Client de la page                        | Agit avant l'appel                                                                                  |
+| Défauts volontaires | Compte connecté                          | 14 défauts, 6 profils                                                                               |
 
 | ID         | Exigence                                                                       | Source                                 | Preuve    |
 | ---------- | ------------------------------------------------------------------------------ | -------------------------------------- | --------- |
@@ -513,7 +519,7 @@ La nature exacte des défauts n'est pas décrite ici. [comptes-de-test.md](../qa
 | `ET-ARCHI-11` | Les messages sont annoncés avec `role="status"` ou `role="alert"`                                            | `src/ui/views/layout.js`, `layout`     | [Vérifié]         |
 | `ET-ARCHI-12` | Après un nouveau rendu, le focus revient sur l'élément qui l'avait, grâce à son sélecteur ou son identifiant | `src/ui/app.js`, `render`              | [Lu dans le code] |
 | `ET-ARCHI-13` | Le graphique des ventes a un tableau équivalent                                                              | `src/ui/views/admin.js`, `chart`       | [Vérifié]         |
-| `ET-ARCHI-14` | 456 textes par langue. Un test bloque toute clé manquante. Les noms de produits restent en anglais           | `src/i18n/fr.json`, `src/i18n/en.json` | [Vérifié]         |
+| `ET-ARCHI-14` | 457 textes par langue. Un test bloque toute clé manquante. Les noms de produits restent en anglais           | `src/i18n/fr.json`, `src/i18n/en.json` | [Vérifié]         |
 
 ## 14. Testabilité
 
@@ -561,7 +567,7 @@ La nature exacte des défauts n'est pas décrite ici. [comptes-de-test.md](../qa
 | `ET-CI-03` | Le déploiement sur GitHub Pages n'a lieu que depuis `main`, après réussite                                                    | `.github/workflows/ci.yml` | [Lu dans le code] |
 | `ET-CI-04` | Dependabot est désactivé volontairement                                                                                       | Commit `1bc06c2`           | [Vérifié]         |
 
-Mesure du 27/12/2026 : 222 tests dans 28 fichiers, tous réussis. Couverture : 99,88 % des lignes, 95,98 % des branches. 85 règles documentées, toutes citées par un test.
+Mesure du 27/12/2026 : 231 tests dans 28 fichiers, tous réussis. Couverture : 99,92 % des lignes, 96,17 % des branches. 88 règles documentées, toutes citées par un test.
 
 | Variable                        | Défaut                                               | Rôle                              |
 | ------------------------------- | ---------------------------------------------------- | --------------------------------- |

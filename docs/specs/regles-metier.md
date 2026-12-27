@@ -127,7 +127,7 @@ Conventions : montants en euros TTC, calculés en **centimes entiers** ; dates i
 | `API-ACC-04`  | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes et les sessions ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`).                |
 | `API-ADM-04`  | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime devis et sessions expirés ; deux exécutions successives ne suppriment rien de plus.                                                              |
 | `API-SYS-01`  | Les routes `/demo/*` n'existent qu'en mode démo ; hors mode démo, l'horloge réelle est utilisée.                                                                                                                |
-| `API-SYS-02`  | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes.                                                                                              |
+| `API-SYS-02`  | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes, sans jamais réutiliser un identifiant existant.                                              |
 
 ## 3. Sécurité
 
@@ -139,6 +139,7 @@ Conventions : montants en euros TTC, calculés en **centimes entiers** ; dates i
 | `SEC-07` | Pas d'IDOR : lecture, annulation, facture et retour d'une commande vérifient le propriétaire.                         |
 | `SEC-08` | Les champs inconnus sont refusés (schémas stricts) : un prix envoyé par le client provoque une erreur 400.            |
 | `SEC-09` | Les journaux ne contiennent ni mot de passe, ni jeton, ni identifiant en clair (pseudonymes SHA-256 tronqués).        |
+| `SEC-10` | API Node : une requête anormale reçoit une erreur normalisée et n'arrête jamais le serveur.                           |
 
 ## 4. Interface (`src/ui`)
 
@@ -149,6 +150,8 @@ Conventions : montants en euros TTC, calculés en **centimes entiers** ; dates i
 | `WEB-CART-01`     | Le panier n'affiche que des montants calculés par le serveur (devis), avec ventilation de TVA et estimation de livraison.                                           |
 | `WEB-CART-03`     | Le panier (identifiants et quantités uniquement) est conservé localement 30 jours au plus.                                                                          |
 | `WEB-CHK-01`      | Commande en 4 étapes : adresse, livraison et avantages (points), paiement (échéancier si éligible), vérification.                                                   |
+| `WEB-CHK-04`      | La commande utilise le devis affiché. S'il n'est plus valable (prix modifié, devis expiré), le nouveau total s'affiche et doit être validé à nouveau.               |
+| `WEB-CHK-05`      | Envoyer deux fois la commande, par exemple par un double clic, crée une seule commande.                                                                             |
 | `WEB-CAT-03`      | Comparateur de 3 produits au maximum.                                                                                                                               |
 | `WEB-RGPD-01`     | Bandeau de consentement : « Tout refuser » aussi visible que « Tout accepter », aucune case pré-cochée, preuve horodatée envoyée au back-end.                       |
 | `WEB-RGPD-02`     | Les produits consultés récemment ne sont mémorisés qu'avec le consentement « Personnalisation » ; le retrait les efface.                                            |

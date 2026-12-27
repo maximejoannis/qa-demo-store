@@ -29,6 +29,9 @@ const MAX_COMPARE = 3;
 
 const MAX_RECENT = 4;
 
+/** The order was refused because the quote no longer matches the shop: a new one must be shown. */
+const STALE_QUOTE_STATUS = [404, 409, 422];
+
 const VIEWS = {
   products: (state) => (state.route.params[0] ? productView(state) : catalogView(state)),
   cart: cartView,
@@ -76,6 +79,10 @@ export class App {
   persisted;
   afterLogin = href('products');
   pending = Promise.resolve();
+  /** One key per displayed quote: sending it twice returns the same order. */
+  orderKey = '';
+  /** Quote on screen at the first click, to spot a double click that lands on a new total. */
+  clickedQuote = null;
   constructor(deps) {
     this.deps = deps;
     this.persisted = new Persisted(deps.storage);
@@ -464,13 +471,24 @@ export class App {
         },
         loyaltyPointsToRedeem: this.state.route.name === 'checkout' ? this.state.redeemPoints : 0,
       });
+      this.orderKey = `checkout-${this.deps.randomId()}`;
     } catch (error) {
       if (!(error instanceof ApiProblem)) throw error;
       this.state.quoteProblem = error.problem;
     }
   }
   // ---------- events ----------
+  /** The second click of a double click must not accept a total that has just changed. */
+  guardDoubleClick(event) {
+    if (event.detail <= 1) this.clickedQuote = this.state.quote;
+    else if (
+      this.clickedQuote !== this.state.quote &&
+      event.target?.closest('[data-testid="place-order"]')
+    )
+      event.preventDefault();
+  }
   async onClick(event) {
+    this.guardDoubleClick(event);
     const target = event.target?.closest('[data-act]');
     if (!target) return;
     const act = target.dataset.act ?? '';
@@ -831,30 +849,43 @@ export class App {
     }
     await this.placeOrder();
   }
+  /** Orders with the displayed quote: a new total is shown and must be confirmed again. */
   async placeOrder() {
     const c = this.state.checkout;
-    await this.refreshQuote();
     if (!this.state.quote) {
-      this.say(problemText(this.state, this.state.quoteProblem), true);
+      await this.refreshQuote();
+      this.say(
+        this.state.quote
+          ? t('checkout.totalUpdated')
+          : problemText(this.state, this.state.quoteProblem),
+        true,
+      );
       return;
     }
-    const order = await this.deps.api.post(
-      '/orders',
-      {
-        quoteId: this.state.quote.quoteId,
-        payment: c.payment === 'card' ? { method: 'card', card: c.card } : { method: 'pod' },
-        shippingAddress: {
-          firstName: c.firstName,
-          lastName: c.lastName,
-          address: c.address,
-          city: c.city,
-          zip: c.zip,
-          country: c.country,
+    let order;
+    try {
+      order = await this.deps.api.post(
+        '/orders',
+        {
+          quoteId: this.state.quote.quoteId,
+          payment: c.payment === 'card' ? { method: 'card', card: c.card } : { method: 'pod' },
+          shippingAddress: {
+            firstName: c.firstName,
+            lastName: c.lastName,
+            address: c.address,
+            city: c.city,
+            zip: c.zip,
+            country: c.country,
+          },
+          installments: c.installments,
         },
-        installments: c.installments,
-      },
-      { 'Idempotency-Key': `checkout-${this.deps.randomId()}` },
-    );
+        { 'Idempotency-Key': this.orderKey },
+      );
+    } catch (error) {
+      if (error instanceof ApiProblem && STALE_QUOTE_STATUS.includes(error.status))
+        await this.refreshQuote();
+      throw error;
+    }
     this.state.cart = [];
     this.state.coupon = null;
     this.state.redeemPoints = 0;
