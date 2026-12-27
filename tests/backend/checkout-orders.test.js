@@ -204,6 +204,17 @@ describe('API-CHK quotes and orders', () => {
       (await admin.request('PATCH', '/admin/orders/ORD-NOPE/status', { status: 'Shipped' })).status,
     ).toBe(404);
   });
+  it('ENG-TIME-01 invoice and review dates use the Paris calendar after midnight', async () => {
+    const client = await loggedIn();
+    await client.request('POST', '/demo/clock', { now: '2026-07-01T00:30:00+02:00' });
+    await client.request('POST', '/auth/login', { username: 'standard_user', password: 'demo123' });
+    const order = (await placeOrder(client)).body;
+    const invoice = (await client.request('GET', `/orders/${order.id}/invoice`)).body;
+    expect(invoice.issuedAt).toBe('2026-07-01');
+    await client.request('POST', '/products/18/reviews', { rating: 5, comment: 'Parfait' });
+    const { reviews } = (await client.request('GET', '/products/18')).body;
+    expect(reviews.map((review) => review.date)).toContain('2026-07-01');
+  });
   it('API-ORD-02 refund requires a return request', async () => {
     const admin = await loggedIn('admin_user', 'admin123');
     await admin.request('POST', '/demo/reset', { scenario: 'order-history' });

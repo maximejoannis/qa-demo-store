@@ -4,8 +4,14 @@ import { mount } from './core/html.js';
 import { href, parseHash, PROTECTED } from './core/router.js';
 import { webFault } from './faults.js';
 import { detectLang, getLang, setI18nFaults, setLang, t } from '../i18n/index.js';
-import { SORT_KEYS } from '../backend/schemas.js';
-import { CONSENT_VERSION, defaultCatalog, emptyCheckout, Persisted } from './state.js';
+import { AddressSchema, SORT_KEYS } from '../backend/schemas.js';
+import {
+  CONSENT_VERSION,
+  defaultCatalog,
+  emptyCheckout,
+  Persisted,
+  STORAGE_PREFIX,
+} from './state.js';
 import { adminView } from './views/admin.js';
 import {
   forbiddenView,
@@ -21,7 +27,7 @@ import {
 } from './views/account.js';
 import { catalogView, compareView, productView } from './views/catalog.js';
 import { cartView, checkoutView, confirmationView } from './views/checkout.js';
-import { problemText } from './views/components.js';
+import { fieldMessages, invalidFields, problemText } from './views/components.js';
 import { layout } from './views/layout.js';
 import { invoiceView, orderDetailView, ordersView } from './views/orders.js';
 
@@ -81,8 +87,8 @@ export class App {
   pending = Promise.resolve();
   /** One key per displayed quote: sending it twice returns the same order. */
   orderKey = '';
-  /** Quote on screen at the first click, to spot a double click that lands on a new total. */
-  clickedQuote = null;
+  /** Checkout screen at the first click, to spot a double click that lands on another screen. */
+  clicked = { step: 0, quote: null };
   constructor(deps) {
     this.deps = deps;
     this.persisted = new Persisted(deps.storage);
@@ -101,6 +107,7 @@ export class App {
       lang,
       theme: prefs.theme === 'dark' ? 'dark' : 'light',
       message: null,
+      invalid: {},
       cart: [],
       coupon: null,
       shippingMethod: 'standard',
@@ -168,14 +175,16 @@ export class App {
   fail(error) {
     if (error instanceof ApiProblem) {
       this.state.problem = error.problem;
+      this.state.invalid = invalidFields(this.state, error.problem);
       this.say(problemText(this.state, error.problem), true);
       if (error.problem.code === 'AUTH_REQUIRED' && this.state.user) this.state.user = null;
       return;
     }
     this.say(t('error.INTERNAL_ERROR'), true);
   }
+  /** Shows a message until the next page (see `goTo` for a message about the next page). */
   say(text, error = false) {
-    this.state.message = { text, error };
+    this.state.message = { text, error, at: this.deps.location.hash };
   }
   async refreshSession() {
     const [meta, me] = await Promise.all([
@@ -208,6 +217,15 @@ export class App {
         Number.isInteger(line.qty) &&
         line.qty > 0,
     );
+  }
+  /** Another tab changed the cart: show it here too, without losing what is being typed. */
+  async storageChanged(key) {
+    if (key !== null && key !== `${STORAGE_PREFIX}cart`) return;
+    this.state.cart = [];
+    this.restoreCart();
+    if (['cart', 'checkout'].includes(this.state.route.name))
+      await this.safe(() => this.refreshQuote());
+    this.render(false, true);
   }
   saveCart() {
     if (this.state.cart.length)
@@ -247,7 +265,7 @@ export class App {
   // ---------- routing & rendering ----------
   async navigate(hash) {
     const route = parseHash(hash);
-    const required = PROTECTED[route.name];
+    const required = Object.hasOwn(PROTECTED, route.name) ? PROTECTED[route.name] : undefined;
     if (required && !this.state.user) {
       this.afterLogin = hash || href('products');
       this.state.route = { name: 'login', params: [] };
@@ -256,7 +274,9 @@ export class App {
     } else {
       this.state.route = route;
     }
+    if (this.state.message && this.state.message.at !== hash) this.state.message = null;
     this.state.problem = null;
+    this.state.invalid = {};
     this.state.data = {};
     this.state.view = 'loading';
     this.render(true);
@@ -278,7 +298,8 @@ export class App {
     doc.documentElement.classList.toggle('fault-no-focus', webFault(this.state, 'FAULT-A11Y-02'));
     const active = doc.activeElement;
     const key = active?.getAttribute('data-testid') ?? (active?.id ? `#${active.id}` : null);
-    const view = VIEWS[this.state.route.name] ?? notFoundView;
+    const { name } = this.state.route;
+    const view = Object.hasOwn(VIEWS, name) ? VIEWS[name] : notFoundView;
     mount(this.deps.root, layout(this.state, view(this.state)));
     for (const [selector, value] of typed) {
       const field = this.deps.root.querySelector(selector);
@@ -478,13 +499,19 @@ export class App {
     }
   }
   // ---------- events ----------
-  /** The second click of a double click must not accept a total that has just changed. */
+  /**
+   * The second click of a double click must not validate a checkout screen the customer has not
+   * seen: the next step, or a total that has just changed.
+   */
   guardDoubleClick(event) {
-    if (event.detail <= 1) this.clickedQuote = this.state.quote;
-    else if (
-      this.clickedQuote !== this.state.quote &&
-      event.target?.closest('[data-testid="place-order"]')
-    )
+    const { step } = this.state.checkout;
+    const { quote } = this.state;
+    if (event.detail <= 1) {
+      this.clicked = { step, quote };
+      return;
+    }
+    const button = event.target?.closest('[data-form="checkoutStep"] button:not([type="button"])');
+    if (button && (this.clicked.step !== step || (step === 3 && this.clicked.quote !== quote)))
       event.preventDefault();
   }
   async onClick(event) {
@@ -492,6 +519,11 @@ export class App {
     const target = event.target?.closest('[data-act]');
     if (!target) return;
     const act = target.dataset.act ?? '';
+    if (act === 'skip') {
+      event.preventDefault();
+      this.deps.root.querySelector('main')?.focus();
+      return;
+    }
     const id = target.dataset.id ?? '';
     const actions = {
       add: () => this.addToCart(Number(id), 1),
@@ -707,8 +739,10 @@ export class App {
     };
     const handler = handlers[kind];
     if (!handler) return;
+    this.state.invalid = {};
     const ok = await this.safe(handler);
     this.render(false, !ok || this.state.message?.error === true);
+    this.deps.root.querySelector(`[data-form="${kind}"] [aria-invalid="true"]`)?.focus();
   }
   async onChange(event) {
     const input = event.target;
@@ -734,6 +768,7 @@ export class App {
     this.state.view = this.state.data.empty ? 'empty' : 'ready';
   }
   goTo(hash) {
+    if (this.state.message) this.state.message.at = hash;
     this.deps.location.hash = hash;
     this.track(this.navigate(hash));
   }
@@ -807,12 +842,14 @@ export class App {
   async checkoutStep(values) {
     const c = this.state.checkout;
     if (c.step === 0) {
-      const required = ['firstName', 'lastName', 'address', 'city', 'zip'];
-      if (
-        required.some((name) => !values(name).trim()) ||
-        !/^[\p{L}\p{N} -]{3,12}$/u.test(values('zip'))
-      ) {
-        this.say(t('checkout.missing'), true);
+      const names = ['firstName', 'lastName', 'address', 'city', 'zip', 'country'];
+      const checked = AddressSchema.safeParse(
+        Object.fromEntries(names.map((name) => [name, values(name)])),
+      );
+      if (!checked.success) {
+        const invalid = fieldMessages(checked.error.issues);
+        this.state.invalid = invalid;
+        this.say(t('checkout.missing', { fields: Object.values(invalid).join(' ') }), true);
         return;
       }
       this.state.checkout = {

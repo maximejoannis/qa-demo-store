@@ -199,7 +199,7 @@ function consentBanner(state) {
 }
 
 export function layout(state, content) {
-  return html`<a class="skip-link" href="#main">${t('nav.skip')}</a>
+  return html`<a class="skip-link" href="#main" data-act="skip">${t('nav.skip')}</a>
     <header class="site-header">
       <a class="logo" href="${href('products')}" data-testid="${TID.logo}">QA Demo Store</a>
       ${nav(state)} ${tools(state)}

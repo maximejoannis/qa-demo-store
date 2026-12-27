@@ -2,7 +2,7 @@
 
 | Élément                  | Valeur                 |
 | ------------------------ | ---------------------- |
-| Version de l'application | 2.0.2                  |
+| Version de l'application | 2.0.3                  |
 | Commit analysé           | `de8becc` (18/10/2026) |
 | Date                     | 27/12/2026             |
 | Statut                   | Brouillon à valider    |
@@ -189,7 +189,7 @@ sequenceDiagram
   B->>E: retentionPlan
   E-->>B: éléments échus
   B->>B: supprime, détache les commandes
-  B->>B: supprime devis et sessions expirés
+  B->>B: supprime devis et sessions expirés, clés sans client
   B-->>D: compteurs
 ```
 
@@ -432,11 +432,12 @@ La navigation utilise la partie `#` de l'adresse. Les 17 vues sont dans la [sect
 | Cookie           | `qads_session`  | Jeton, avec l'API Node seulement                       | 8 heures                          | Déconnexion                       |
 | Fichier          | `data/db.json`  | Toutes les données de l'API Node                       | Sans limite                       | Supprimer le fichier              |
 
-| ID           | Exigence                                                                          | Source                                               | Preuve    |
-| ------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------- | --------- |
-| `ET-DATA-03` | Une valeur locale invalide est ignorée et supprimée                               | `src/ui/state.js`, `VALID`                           | [Vérifié] |
-| `ET-DATA-04` | Si le stockage est bloqué ou plein, les données restent en mémoire                | `src/backend/local-backend.js`, `createBrowserStore` | [Vérifié] |
-| `ET-DATA-05` | Le fichier du serveur est écrit à côté, puis renommé : une coupure ne l'abîme pas | `server/file-store.js`, `createFileStore`            | [Vérifié] |
+| ID           | Exigence                                                                                                                                               | Source                                               | Preuve    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | --------- |
+| `ET-DATA-03` | Une valeur locale invalide est ignorée et supprimée                                                                                                    | `src/ui/state.js`, `VALID`                           | [Vérifié] |
+| `ET-DATA-04` | Si le stockage est bloqué ou plein, les données restent en mémoire                                                                                     | `src/backend/local-backend.js`, `createBrowserStore` | [Vérifié] |
+| `ET-DATA-06` | Dans la page, chaque transaction relit d'abord les données écrites par les autres onglets. Un verrou du navigateur (Web Locks) les exécute une par une | `src/backend/local-backend.js`, `createBrowserStore` | [Vérifié] |
+| `ET-DATA-05` | Le fichier du serveur est écrit à côté, puis renommé : une coupure ne l'abîme pas                                                                      | `server/file-store.js`, `createFileStore`            | [Vérifié] |
 
 ## 10. Différences entre les deux modes
 
@@ -519,7 +520,8 @@ La nature exacte des défauts n'est pas décrite ici. [comptes-de-test.md](../qa
 | `ET-ARCHI-11` | Les messages sont annoncés avec `role="status"` ou `role="alert"`                                            | `src/ui/views/layout.js`, `layout`     | [Vérifié]         |
 | `ET-ARCHI-12` | Après un nouveau rendu, le focus revient sur l'élément qui l'avait, grâce à son sélecteur ou son identifiant | `src/ui/app.js`, `render`              | [Lu dans le code] |
 | `ET-ARCHI-13` | Le graphique des ventes a un tableau équivalent                                                              | `src/ui/views/admin.js`, `chart`       | [Vérifié]         |
-| `ET-ARCHI-14` | 457 textes par langue. Un test bloque toute clé manquante. Les noms de produits restent en anglais           | `src/i18n/fr.json`, `src/i18n/en.json` | [Vérifié]         |
+| `ET-ARCHI-15` | Un champ refusé porte `aria-invalid` et `aria-describedby` vers son message                                  | `src/ui/views/components.js`, `field`  | [Vérifié]         |
+| `ET-ARCHI-14` | 484 textes par langue. Un test bloque toute clé manquante. Les noms de produits restent en anglais           | `src/i18n/fr.json`, `src/i18n/en.json` | [Vérifié]         |
 
 ## 14. Testabilité
 
@@ -567,7 +569,7 @@ La nature exacte des défauts n'est pas décrite ici. [comptes-de-test.md](../qa
 | `ET-CI-03` | Le déploiement sur GitHub Pages n'a lieu que depuis `main`, après réussite                                                    | `.github/workflows/ci.yml` | [Lu dans le code] |
 | `ET-CI-04` | Dependabot est désactivé volontairement                                                                                       | Commit `1bc06c2`           | [Vérifié]         |
 
-Mesure du 27/12/2026 : 231 tests dans 28 fichiers, tous réussis. Couverture : 99,92 % des lignes, 96,17 % des branches. 88 règles documentées, toutes citées par un test.
+Mesure du 27/12/2026 : 240 tests dans 28 fichiers, tous réussis. Couverture : 99,93 % des lignes, 96,19 % des branches. 94 règles documentées, toutes citées par un test.
 
 | Variable                        | Défaut                                               | Rôle                              |
 | ------------------------------- | ---------------------------------------------------- | --------------------------------- |

@@ -85,9 +85,32 @@ export const emptyState = (title, detail, action = true) =>
     ${action ? html`<a class="btn" href="${href('products')}">${t('common.continueShopping')}</a>` : ''}
   </div>`;
 
+/** One sentence per invalid field, from the issues of the API (or of its schemas). */
+export function fieldMessages(issues) {
+  const messages = {};
+  for (const { path, message } of issues) {
+    const name = String(path).split(/[.,]/).pop() ?? '';
+    const label = `form.${name}`;
+    if (messages[name]) continue;
+    if (message === 'Too short (min 1)' && t(label) !== label)
+      messages[name] = t('invalid.required', { field: t(label) });
+    else {
+      const key = message === 'incomplete-address' ? 'invalid.addressParts' : `invalid.${name}`;
+      if (t(key) !== key) messages[name] = t(key);
+    }
+  }
+  return messages;
+}
+
+/** Invalid fields of a refused request, empty when the account hides error details. */
+export const invalidFields = (state, problem) =>
+  webFault(state, 'FAULT-ERR-02') ? {} : fieldMessages(problem.errors ?? []);
+
 export function problemText(state, problem) {
   if (!problem) return '';
   if (webFault(state, 'FAULT-ERR-02')) return 'Error';
+  const fields = Object.values(fieldMessages(problem.errors ?? []));
+  if (fields.length) return t('error.VALIDATION_FIELDS', { fields: fields.join(' ') });
   const key = `error.${problem.code}`;
   const translated = t(
     key,
@@ -109,22 +132,29 @@ export const errorBox = (state, problem) =>
 /** Field with an explicit label (FAULT-A11Y-01 removes the label for a11y_user). */
 export function field(state, options) {
   const idAttr = `f-${options.name}`;
+  const invalid = state.invalid?.[options.name];
+  const describedBy = [invalid && `${idAttr}-error`, options.hint && `${idAttr}-hint`]
+    .filter(Boolean)
+    .join(' ');
   const input = html`<input
     id="${idAttr}"
     name="${options.name}"
     type="${options.type ?? 'text'}"
     value="${options.value ?? ''}"
-    ${attr('data-testid', options.testid)}${attr('required', options.required ?? false)}${attr('autocomplete', options.autocomplete)}${attr('aria-describedby', options.hint ? `${idAttr}-hint` : null)}${options.extra ?? ''}
+    ${attr('data-testid', options.testid)}${attr('required', options.required ?? false)}${attr('autocomplete', options.autocomplete)}${attr('aria-invalid', invalid ? 'true' : null)}${attr('aria-describedby', describedBy || null)}${options.extra ?? ''}
   />`;
   const hint = options.hint
     ? html`<small id="${idAttr}-hint" class="muted">${options.hint}</small>`
     : '';
+  const error = invalid
+    ? html`<small id="${idAttr}-error" class="field__error">${invalid}</small>`
+    : '';
   if (webFault(state, 'FAULT-A11Y-01'))
-    return html`<div class="field"><span>${options.label}</span>${input}${hint}</div>`;
+    return html`<div class="field"><span>${options.label}</span>${input}${error}${hint}</div>`;
   return html`<div class="field">
     <label for="${idAttr}"
       >${options.label}${options.required ? html` <span aria-hidden="true">*</span>` : ''}</label
-    >${input}${hint}
+    >${input}${error}${hint}
   </div>`;
 }
 

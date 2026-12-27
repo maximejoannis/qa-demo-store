@@ -2,13 +2,13 @@
 
 > Générée par `npm run docs` à partir de `docs/specs/regles-metier.md` et des noms de tests. Ne pas modifier à la main.
 
-88 règles documentées, 88 couvertes par au moins un test.
+94 règles documentées, 94 couvertes par au moins un test.
 
 | Règle | Énoncé | Tests |
 | --- | --- | --- |
 | `ENG-MONEY-01` | Les montants sont des entiers de centimes positifs ; toute division utilise l'arrondi commercial (demi supérieur) en arithmétique entière. | `tests/engine/money.test.js` |
 | `ENG-MONEY-02` | Une répartition au prorata se fait par troncature puis le reliquat va à la ligne de poids le plus élevé (première en cas d'égalité) ; la somme est toujours exacte. | `tests/engine/money.test.js` |
-| `ENG-TIME-01` | Toutes les dates métier sont des dates calendaires de Paris (le 30 juin 2026 à 22 h 30 UTC est le 1er juillet à Paris). | `tests/engine/time.test.js` |
+| `ENG-TIME-01` | Toutes les dates métier sont des dates calendaires de Paris (le 30 juin 2026 à 22 h 30 UTC est le 1er juillet à Paris). | `tests/backend/checkout-orders.test.js`<br>`tests/engine/time.test.js` |
 | `ENG-TIME-02` | Ajouter des mois conserve le jour, ramené au dernier jour du mois si nécessaire (31 janvier + 1 mois = 28 ou 29 février). | `tests/engine/time.test.js` |
 | `ENG-CAT-01` | Le prix promotionnel s'applique du `promoStart` au `promoEnd` inclus (dates de Paris) ; sinon le prix de référence (`oldPrice`) s'applique. | `tests/engine/catalog.test.js` |
 | `ENG-CAT-02` | Le pourcentage de remise affiché est arrondi à l'entier : 49,99 € au lieu de 59,99 € → −17 %. | `tests/engine/catalog.test.js` |
@@ -63,8 +63,8 @@
 | `API-CHK-05` | Paiement simulé : seules les cartes de test documentées existent ; seuls les 4 derniers chiffres sont conservés. | `tests/backend/checkout-orders.test.js` |
 | `API-ORD-01` | Un client ne voit que ses commandes ; la commande d'un autre est signalée comme inexistante (404). | `tests/backend/checkout-orders.test.js` |
 | `API-ACC-03` | `GET /me/export` renvoie toutes les données personnelles du compte au format JSON (sans hachage de mot de passe). | `tests/backend/account-admin.test.js` |
-| `API-ACC-04` | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes et les sessions ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`). | `tests/backend/account-admin.test.js` |
-| `API-ADM-04` | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime devis et sessions expirés ; deux exécutions successives ne suppriment rien de plus. | `tests/backend/account-admin.test.js` |
+| `API-ACC-04` | `DELETE /me` (mot de passe requis) supprime le compte, les favoris, les points, les alertes, les sessions, les devis et les clés d'idempotence ; les commandes sont conservées détachées du compte (pseudonyme `deleted-xxxxxxxx`). | `tests/backend/account-admin.test.js` |
+| `API-ADM-04` | `POST /admin/privacy/purge` applique `ENG-PRIV-01` et supprime les devis et sessions expirés, et les clés d'idempotence sans client ; deux exécutions successives ne suppriment rien de plus. | `tests/backend/account-admin.test.js` |
 | `API-SYS-01` | Les routes `/demo/*` n'existent qu'en mode démo ; hors mode démo, l'horloge réelle est utilisée. | `tests/backend/account-admin.test.js` |
 | `API-SYS-02` | `/demo/reset` recharge un scénario, `/demo/clock` fige l'horloge, `/demo/ids` rend les identifiants déterministes, sans jamais réutiliser un identifiant existant. | `tests/backend/account-admin.test.js` |
 | `SEC-01` | API Node : cookie de session `HttpOnly`, `SameSite=Strict` (`Secure` en HTTPS), jeton jamais exposé dans une réponse. | `tests/server/security.test.js` |
@@ -78,9 +78,15 @@
 | `WEB-I18N-01` | Interface en français par défaut, anglais disponible ; langue détectée (`?lang`, préférence, navigateur) ; dates et montants formatés par `Intl` en heure de Paris. | `tests/ui/core.test.js` |
 | `WEB-CART-01` | Le panier n'affiche que des montants calculés par le serveur (devis), avec ventilation de TVA et estimation de livraison. | `tests/ui/checkout.test.js` |
 | `WEB-CART-03` | Le panier (identifiants et quantités uniquement) est conservé localement 30 jours au plus. | `tests/ui/checkout.test.js` |
+| `WEB-CART-05` | Un panier modifié dans un onglet est mis à jour dans les autres. | `tests/ui/checkout.test.js` |
 | `WEB-CHK-01` | Commande en 4 étapes : adresse, livraison et avantages (points), paiement (échéancier si éligible), vérification. | `tests/ui/checkout.test.js` |
 | `WEB-CHK-04` | La commande utilise le devis affiché. S'il n'est plus valable (prix modifié, devis expiré), le nouveau total s'affiche et doit être validé à nouveau. | `tests/ui/checkout.test.js` |
 | `WEB-CHK-05` | Envoyer deux fois la commande, par exemple par un double clic, crée une seule commande. | `tests/ui/checkout.test.js` |
+| `WEB-CHK-06` | Un double clic avance d'une seule étape : il ne valide jamais un écran que le client n'a pas vu. | `tests/ui/checkout.test.js` |
+| `WEB-FORM-01` | Un formulaire refusé nomme les champs à corriger, les marque et place le focus sur le premier. | `tests/ui/checkout.test.js` |
+| `WEB-NAV-01` | Une adresse inconnue ou mal encodée affiche « Page introuvable ». | `tests/ui/core.test.js` |
+| `WEB-NAV-02` | Le lien « Aller au contenu » place le focus sur le contenu, sans changer de page. | `tests/ui/core.test.js` |
+| `WEB-NAV-03` | Un message disparaît au changement de page, sauf s'il annonce la nouvelle page. | `tests/ui/core.test.js` |
 | `WEB-CAT-03` | Comparateur de 3 produits au maximum. | `tests/ui/shopping.test.js` |
 | `WEB-RGPD-01` | Bandeau de consentement : « Tout refuser » aussi visible que « Tout accepter », aucune case pré-cochée, preuve horodatée envoyée au back-end. | `tests/ui/privacy-qa.test.js` |
 | `WEB-RGPD-02` | Les produits consultés récemment ne sont mémorisés qu'avec le consentement « Personnalisation » ; le retrait les efface. | `tests/ui/privacy-qa.test.js` |

@@ -11,19 +11,29 @@ export class Mutex {
 /**
  * In-memory store with copy-on-read semantics and transactional rollback.
  * `persist` receives the committed changes (localStorage mirror in the browser, JSON file for the Node API).
+ * `refresh` runs before each transaction and `lock` around it: they share the data between browser tabs.
  */
 export class MemoryDocumentStore {
   data = new Map();
   mutex = new Mutex();
   pending = null;
   persist;
+  refresh;
+  lock;
   constructor(options = {}) {
     this.persist = options.persist ?? null;
+    this.refresh = options.refresh ?? null;
+    this.lock = options.lock ?? ((work) => work());
   }
   /** Loads raw documents without recording changes (used at start-up). */
   load(collection, docs) {
     const table = this.table(collection);
     for (const doc of docs) table.set(doc.id, doc.json);
+  }
+  /** Replaces the whole content, without recording changes. */
+  replace(collections) {
+    this.data = new Map();
+    for (const [collection, docs] of collections) this.load(collection, docs);
   }
   table(collection) {
     let table = this.data.get(collection);
@@ -64,7 +74,8 @@ export class MemoryDocumentStore {
     return this.record({ kind: 'clear' });
   }
   transaction(work) {
-    return this.mutex.run(async () => {
+    const run = async () => {
+      this.refresh?.();
       const snapshot = new Map([...this.data].map(([name, table]) => [name, new Map(table)]));
       this.pending = [];
       try {
@@ -78,6 +89,7 @@ export class MemoryDocumentStore {
         this.pending = null;
         throw error;
       }
-    });
+    };
+    return this.mutex.run(() => this.lock(run));
   }
 }

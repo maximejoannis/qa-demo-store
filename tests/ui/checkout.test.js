@@ -215,25 +215,78 @@ describe('WEB-CHK checkout', () => {
     expect(h.maybe('cart-total')).toBeNull();
     expect(await ordersOf(h)).toHaveLength(0);
   });
-  it('WEB-CHK-04 the second click of a double click never accepts a new total', async () => {
+  it('WEB-CHK-06 the second click of a double click never validates another screen', async () => {
     const h = await startApp();
     await h.login();
     await cartWith(h, [18]);
-    await reachReview(h);
-    const click = (detail) => {
-      const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail });
-      h.$('place-order').dispatchEvent(event);
-      return event.defaultPrevented;
+    await h.go('#/checkout');
+    const form = () => h.root.querySelector('[data-form="checkoutStep"]');
+    /** Clicks like a browser: the form is sent unless the application prevents it. */
+    const click = async (detail) => {
+      let sent = false;
+      form().addEventListener('submit', () => (sent = true), { once: true });
+      const button = h.maybe('place-order') ?? h.$('checkout-next');
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
+      await h.settle();
+      return sent;
     };
-    // jsdom also submits the form: only the default action matters here.
-    h.api.injection.fail = { orders: 503 };
-    expect(click(1)).toBe(false);
-    expect(click(2)).toBe(false);
-    await h.settle();
-    h.app.state.quote = { ...h.app.state.quote };
-    expect(click(2)).toBe(true);
-    expect(click(1)).toBe(false);
-    await h.settle();
+    expect(await click(1)).toBe(true);
+    expect(await click(2)).toBe(false);
+    expect(await click(1)).toBe(true);
+    h.fill('[data-testid="payment-card"]', '4242 4242 4242 4242');
+    expect(await click(1)).toBe(true);
+    expect(await click(2)).toBe(false);
+    expect(h.$('checkout-step-review').getAttribute('aria-current')).toBe('step');
+    expect(await ordersOf(h)).toHaveLength(0);
+
+    // Same rule for a total that changes between the two clicks.
+    const product = await h.store.get('products', '18');
+    await h.store.put('products', { ...product, price: 9990 });
+    expect(await click(1)).toBe(true);
+    expect(await click(2)).toBe(false);
+    expect(await ordersOf(h)).toHaveLength(0);
+    expect(await click(1)).toBe(true);
+    expect(await ordersOf(h)).toHaveLength(1);
+  });
+  it('WEB-FORM-01 an invalid field is named, marked and focused', async () => {
+    const h = await startApp();
+    await h.login();
+    await cartWith(h, [18]);
+    await h.go('#/checkout');
+    h.fill('[data-testid="checkout-address"]', 'ab');
+    h.fill('[data-testid="checkout-field-city"]', '');
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.message()).toBe(
+      'Complétez tous les champs obligatoires. Adresse : 3 à 120 caractères. Ville : champ obligatoire.',
+    );
+    const address = h.$('checkout-address');
+    expect(address.getAttribute('aria-invalid')).toBe('true');
+    const error = document.getElementById(address.getAttribute('aria-describedby'));
+    expect(error.textContent).toBe('Adresse : 3 à 120 caractères.');
+    expect(document.activeElement).toBe(address);
+    expect(h.$('checkout-field-zip').hasAttribute('aria-invalid')).toBe(false);
+
+    h.fill('[data-testid="checkout-address"]', '1 rue du Test');
+    h.fill('[data-testid="checkout-field-city"]', 'Lyon');
+    await h.submit('[data-form="checkoutStep"]');
+    expect(h.$('checkout-step-delivery').getAttribute('aria-current')).toBe('step');
+  });
+  it('WEB-CART-05 a cart changed in another tab is updated here', async () => {
+    const h = await startApp();
+    await cartWith(h, [18]);
+    h.storage.setItem(
+      'qads2:cart',
+      JSON.stringify({ lines: [{ productId: 18, qty: 2 }], updatedAt: '2026-10-12' }),
+    );
+    await h.app.storageChanged('qads2:prefs');
+    expect(h.text('cart-badge')).toBe('1');
+    await h.app.storageChanged('qads2:cart');
+    expect(h.text('cart-badge')).toBe('2');
+    expect(h.$('cart-qty-18').value).toBe('2');
+    await h.go('#/products');
+    h.storage.removeItem('qads2:cart');
+    await h.app.storageChanged(null);
+    expect(h.text('cart-badge')).toBe('0');
   });
   it('WEB-CHK-05 sending the order twice creates a single order', async () => {
     const h = await startApp();

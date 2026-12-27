@@ -222,6 +222,12 @@ export async function eraseUser(ctx, user) {
   for (const session of await ctx.store.list(C.sessions)) {
     if (session.userId === user.id) await ctx.store.delete(C.sessions, session.id);
   }
+  for (const quote of await ctx.store.list(C.quotes)) {
+    if (quote.userId === user.id) await ctx.store.delete(C.quotes, quote.id);
+  }
+  for (const entry of await ctx.store.list(C.idempotency)) {
+    if (entry.id.startsWith(`${user.id}:`)) await ctx.store.delete(C.idempotency, entry.id);
+  }
   await ctx.store.delete(C.wishlists, user.id);
   await ctx.store.delete(C.loyalty, user.id);
   await ctx.store.delete(C.users, user.id);

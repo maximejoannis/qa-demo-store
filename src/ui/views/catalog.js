@@ -253,6 +253,7 @@ export function productView(state) {
                   minlength="3"
                   maxlength="500"
                   required
+                  ${attr('aria-invalid', state.invalid?.comment ? 'true' : null)}
                 ></textarea>
               </div>
               <button class="btn" data-testid="${TID.reviewSubmit}">

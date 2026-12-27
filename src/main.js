@@ -15,7 +15,10 @@ export async function bootstrap(root) {
   let fetcher = (input, init) => window.fetch(input, init);
   let transport = 'server';
   if (mode === 'demo') {
-    const { store, persistent } = createBrowserStore(safeStorage(() => window.localStorage));
+    const { store, persistent } = createBrowserStore(
+      safeStorage(() => window.localStorage),
+      navigator.locks ?? null,
+    );
     fetcher = await createLocalFetcher({ store, basePath, origin: window.location.origin });
     transport = persistent ? 'local' : 'local (mémoire)';
   }
@@ -45,6 +48,9 @@ export async function bootstrap(root) {
   });
   window.addEventListener('hashchange', () => {
     void app.navigate(window.location.hash);
+  });
+  window.addEventListener('storage', (event) => {
+    void app.storageChanged(event.key);
   });
   await app.start();
   return app;

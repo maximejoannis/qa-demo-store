@@ -43,6 +43,7 @@ const PAIRS = [
   ['success', 'background'],
   ['success', 'section-bg'],
   ['warning', 'background'],
+  ['on-sale', 'sale'],
 ];
 
 describe('DESIGN-01 mandated palette (instructions.txt)', () => {
