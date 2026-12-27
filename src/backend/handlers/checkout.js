@@ -1,6 +1,7 @@
 import { InstallmentsRequestSchema, OrderRequestSchema, QuoteRequestSchema } from '../schemas.js';
 import { DEFAULT_RULES, installmentsEligible, simulateInstallments } from '../../engine/index.js';
 import { orderDto } from '../dto.js';
+import { sendEmail } from '../emails.js';
 import { ApiError } from '../errors.js';
 import { faultActive, GLITCH_DELAY_MS } from '../faults.js';
 import { pay } from '../payment.js';
@@ -139,6 +140,10 @@ export const checkoutRoutes = [
       await ctx.store.put(C.quotes, { ...record, used: true });
       await ctx.store.put(C.idempotency, { id: idempotencyId, orderId: order.id });
       await ctx.store.put(C.users, { ...user, lastActivityAt: ctx.today });
+      await sendEmail(ctx, user, 'orderConfirmed', {
+        orderId: order.id,
+        total: order.totals.total,
+      });
       await ctx.log('order_created', user.id);
       return ok(orderDto(order), 201);
     },

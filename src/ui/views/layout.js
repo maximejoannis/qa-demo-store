@@ -254,6 +254,13 @@ export function layout(state, content) {
         </button>
       </p>
       <p>
+        <a href="${href('exercises')}" data-testid="${TID.navLink('exercises')}"
+          >${t('nav.exercises')}</a
+        >
+        ·
+        <a href="${href('emails')}" data-testid="${TID.navLink('emails')}">${t('nav.emails')}</a>
+      </p>
+      <p>
         ${state.meta ? t('footer.versions', { engine: state.meta.engineVersion, rules: state.meta.rulesVersion, date: formatDate(state.meta.now) }) : ''}
       </p>
       <button

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.1.0 — 2026-12-27
+
+Cinq évolutions du [Product Backlog](docs/PRODUCT_BACKLOG.md). Aucun `data-testid` existant ne change.
+
+### Ajouté
+
+- **US-54** : les e-mails simulés (`#/emails`, `GET /me/emails`). Rien n'est envoyé.
+- **US-55** : 16 exercices QA guidés par niveau (`#/exercises`), avec une progression gardée dans le navigateur.
+- **US-57** : « Commander à nouveau » dans le détail d'une commande.
+- **US-58** : le changement de mot de passe dans le profil (`PUT /me/password`), qui ferme les autres sessions.
+- **US-60** : la modification et la suppression de son avis (`PUT` et `DELETE /products/:id/reviews/mine`).
+- 17 `data-testid`, le code d'erreur `REVIEW_NOT_FOUND`, et le champ `mine` dans les avis d'un produit.
+
+### Modifié
+
+- La purge supprime les e-mails simulés de plus d'un an et renvoie le compteur `emailsDeleted`.
+- L'export des données contient les e-mails simulés.
+- Le pied de page a deux liens de plus. Les numéros de commande obtenus avec `?seed=` ne changent pas.
+
 ## 2.0.3 — 2026-12-27
 
 Corrige l'écart majeur EC-37 et les 8 écarts moyens EC-06 à EC-13 de `docs/specs/ECARTS_ET_QUESTIONS.md`. Aucun `data-testid`, aucune route et aucun code d'erreur ne change.

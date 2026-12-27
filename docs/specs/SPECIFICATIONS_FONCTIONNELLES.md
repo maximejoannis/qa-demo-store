@@ -2,7 +2,7 @@
 
 | Élément                  | Valeur                 |
 | ------------------------ | ---------------------- |
-| Version de l'application | 2.0.3                  |
+| Version de l'application | 2.1.0                  |
 | Commit analysé           | `de8becc` (18/10/2026) |
 | Date                     | 27/12/2026             |
 | Statut                   | Brouillon à valider    |
@@ -28,6 +28,7 @@
     - [EF-PROD-02 : Donner un avis](#ef-prod-02--donner-un-avis)
     - [EF-PROD-03 : Être prévenu d'un retour en stock](#ef-prod-03--être-prévenu-dun-retour-en-stock)
     - [EF-PROD-04 : Retrouver les produits consultés récemment](#ef-prod-04--retrouver-les-produits-consultés-récemment)
+    - [EF-PROD-05 : Modifier ou supprimer son avis](#ef-prod-05--modifier-ou-supprimer-son-avis)
   - [5.3 Favoris](#53-favoris)
     - [EF-FAV-01 : Gérer ses favoris](#ef-fav-01--gérer-ses-favoris)
   - [5.4 Comparateur](#54-comparateur)
@@ -45,10 +46,12 @@
     - [EF-SUIVI-01 : Consulter ses commandes et ses factures](#ef-suivi-01--consulter-ses-commandes-et-ses-factures)
     - [EF-SUIVI-02 : Annuler une commande](#ef-suivi-02--annuler-une-commande)
     - [EF-SUIVI-03 : Retourner des articles](#ef-suivi-03--retourner-des-articles)
+    - [EF-SUIVI-04 : Commander à nouveau](#ef-suivi-04--commander-à-nouveau)
   - [5.9 Compte](#59-compte)
     - [EF-COMPTE-01 : Créer un compte](#ef-compte-01--créer-un-compte)
     - [EF-COMPTE-02 : Se connecter et se déconnecter](#ef-compte-02--se-connecter-et-se-déconnecter)
     - [EF-COMPTE-03 : Modifier son profil](#ef-compte-03--modifier-son-profil)
+    - [EF-COMPTE-04 : Changer son mot de passe](#ef-compte-04--changer-son-mot-de-passe)
   - [5.10 Fidélité](#510-fidélité)
     - [EF-FID-01 : Gagner et utiliser des points de fidélité](#ef-fid-01--gagner-et-utiliser-des-points-de-fidélité)
   - [5.11 Données personnelles](#511-données-personnelles)
@@ -67,6 +70,8 @@
     - [EF-QA-02 : Simuler lenteur et pannes](#ef-qa-02--simuler-lenteur-et-pannes)
     - [EF-QA-03 : S'entraîner avec les comptes à problème](#ef-qa-03--sentraîner-avec-les-comptes-à-problème)
     - [EF-QA-04 : Reprendre après un démarrage impossible](#ef-qa-04--reprendre-après-un-démarrage-impossible)
+    - [EF-QA-05 : Suivre des exercices QA](#ef-qa-05--suivre-des-exercices-qa)
+    - [EF-QA-06 : Consulter les e-mails simulés](#ef-qa-06--consulter-les-e-mails-simulés)
 - [6. Cycle de vie d'une commande](#6-cycle-de-vie-dune-commande)
 - [7. Règles transverses](#7-règles-transverses)
 - [8. Catalogue des messages](#8-catalogue-des-messages)
@@ -110,12 +115,12 @@ QA Demo Store est une boutique en ligne fictive. Elle sert de **terrain d'entra�
 
 ### 1.3 Périmètre
 
-| Inclus                                      | Exclu                                                                            |
-| ------------------------------------------- | -------------------------------------------------------------------------------- |
-| Catalogue, panier, commande, suivi, retours | Paiement réel                                                                    |
-| Compte, fidélité, RGPD                      | Envoi d'e-mails : l'alerte de stock et la newsletter sont seulement enregistrées |
-| Administration                              | Création ou suppression de produits                                              |
-| Outils QA et comptes à problème             | Tests Playwright (dépôt séparé)                                                  |
+| Inclus                                      | Exclu                                                |
+| ------------------------------------------- | ---------------------------------------------------- |
+| Catalogue, panier, commande, suivi, retours | Paiement réel                                        |
+| Compte, fidélité, RGPD                      | Envoi de vrais e-mails : ils sont simulés (EF-QA-06) |
+| Administration                              | Création ou suppression de produits                  |
+| Outils QA et comptes à problème             | Tests Playwright (dépôt séparé)                      |
 
 Les règles déjà numérotées (`ENG`, `API`, `WEB`, `SEC`, `FAULT`) sont résumées ici. Les énoncés complets et les exemples au centime restent dans [regles-metier.md](regles-metier.md). Une règle `RG` est propre à ce document.
 
@@ -191,6 +196,8 @@ flowchart LR
 | Profil                       | `#/profile`           | Menu                                  | Client         |
 | Fidélité                     | `#/loyalty`           | Menu                                  | Client         |
 | Mes données                  | `#/my-data`           | Menu                                  | Client         |
+| E-mails simulés              | `#/emails`            | Pied de page                          | Client         |
+| Exercices QA                 | `#/exercises`         | Pied de page                          | Aucun          |
 | Administration               | `#/admin`             | Menu                                  | Administrateur |
 | Accès refusé                 | `#/forbidden`         | Automatique                           | Aucun          |
 | Page introuvable             | Toute autre adresse   | Automatique                           | Aucun          |
@@ -462,6 +469,62 @@ Alors la liste disparaît
 ```
 
 **Sélecteurs de test** : `recently-viewed`
+
+#### EF-PROD-05 : Modifier ou supprimer son avis
+
+**Besoin.** En tant que client, je veux corriger ou retirer mon avis.
+
+**Accès.** Boutons sous mon avis, sur la fiche produit.
+
+**Préconditions.** Client connecté, avis déjà publié sur ce produit.
+
+**Parcours nominal**
+
+1. Le client clique sur « Modifier mon avis », change la note ou le commentaire, puis enregistre.
+2. Le système remplace l'avis. Sa date devient celle du jour.
+3. Ou le client clique sur « Supprimer mon avis ». La suppression est immédiate, sans confirmation. Il peut ensuite publier un nouvel avis.
+
+**Parcours alternatifs et erreurs**
+
+| Cas                  | Déclencheur           | Comportement attendu        | Message exact                                | Code d'erreur      |
+| -------------------- | --------------------- | --------------------------- | -------------------------------------------- | ------------------ |
+| Commentaire invalide | Moins de 3 caractères | Avis inchangé, champ marqué | « Certains champs sont invalides. {fields} » | `VALIDATION_ERROR` |
+| Aucun avis           | Par l'API             | Refus                       | « Vous n'avez pas d'avis sur ce produit. »   | `REVIEW_NOT_FOUND` |
+
+**Champs**
+
+| Champ       | Obligatoire | Format et valeurs     | Valeur par défaut  | Contrôle  |
+| ----------- | ----------- | --------------------- | ------------------ | --------- |
+| Note        | Oui         | De 1 à 5              | Note actuelle      | Liste     |
+| Commentaire | Oui         | De 3 à 500 caractères | Commentaire actuel | À l'envoi |
+
+**Règles de gestion**
+
+| ID              | Règle                                                                                         | Source                                         | Preuve    |
+| --------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------- |
+| `API-REV-01`    | Un client modifie ou supprime seulement son propre avis. La moyenne du produit est recalculée | `src/backend/handlers/catalog.js`, `ownReview` | [Vérifié] |
+| `WEB-REVIEW-01` | Les boutons s'affichent seulement sous mon avis. Le formulaire de publication reste affiché   | `src/ui/views/catalog.js`, `myReview`          | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-PROD-11 (API-REV-01)
+Étant donné mon avis de 1 étoile, seul avis du produit 18
+Quand je le passe à 5 étoiles
+Alors « Avis modifié. » s'affiche et la note de la fiche est 5
+
+# CA-PROD-12 (WEB-REVIEW-01)
+Étant donné l'avis d'un autre client
+Quand j'ouvre la fiche
+Alors aucun bouton ne permet de le modifier ou de le supprimer
+
+# CA-PROD-13 (API-REV-01)
+Étant donné mon avis supprimé
+Quand j'en publie un nouveau
+Alors il est accepté
+```
+
+**Sélecteurs de test** : `review-edit`, `review-delete`, `review-edit-form`, `review-edit-submit`, `review-edit-cancel`
 
 ### 5.3 Favoris
 
@@ -1105,6 +1168,51 @@ Alors le retour est accepté le 15 octobre et refusé le 16 octobre
 
 **Sélecteurs de test** : `return-form`, `return-qty-{id}`, `return-quote`, `return-result`, `return-submit`
 
+#### EF-SUIVI-04 : Commander à nouveau
+
+**Besoin.** En tant que client, je veux racheter les articles d'une ancienne commande.
+
+**Accès.** Bouton « Commander à nouveau » du détail d'une commande.
+
+**Préconditions.** Client connecté. Tous les statuts de commande conviennent.
+
+**Parcours nominal**
+
+1. Le client clique sur « Commander à nouveau ».
+2. Le système ajoute les articles au panier en cours, sans le vider, puis ouvre le panier.
+3. Le panier affiche les prix du jour, pas ceux de l'ancienne commande.
+
+**Parcours alternatifs et erreurs**
+
+| Cas                      | Déclencheur                        | Comportement attendu                   | Message exact                                                                        | Code d'erreur |
+| ------------------------ | ---------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ | ------------- |
+| Article indisponible     | Épuisé, retiré ou déjà à 20 unités | Les autres articles sont ajoutés       | « Non ajouté : {names} (stock insuffisant, produit retiré ou limite de 20 unités). » | —             |
+| Stock partiel            | Stock inférieur à la quantité      | Quantité réduite au stock              | « Quantité réduite : {names}. »                                                      | —             |
+| Aucun article disponible | Tous indisponibles                 | Panier inchangé, la page ne change pas | « Non ajouté : {names} (stock insuffisant, produit retiré ou limite de 20 unités). » | —             |
+
+**Règles de gestion**
+
+| ID               | Règle                                                                                      | Source                     | Preuve    |
+| ---------------- | ------------------------------------------------------------------------------------------ | -------------------------- | --------- |
+| `WEB-REORDER-01` | Les articles s'ajoutent au panier en cours, au prix du jour                                | `src/ui/app.js`, `reorder` | [Vérifié] |
+| `WEB-REORDER-02` | La quantité ne dépasse ni le stock ni 20 unités. Chaque article écarté ou réduit est nommé | `src/ui/app.js`, `reorder` | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-SUIVI-08 (WEB-REORDER-01)
+Étant donné la commande ORD-HIST-0003 du scénario order-history
+Quand je clique sur « Commander à nouveau »
+Alors le panier contient 2 produits 17 et 1 produit 1, au prix du jour
+
+# CA-SUIVI-09 (WEB-REORDER-02)
+Étant donné la même commande et le produit 1 épuisé
+Quand je clique sur « Commander à nouveau »
+Alors seul le produit 17 est ajouté et le message nomme le produit 1
+```
+
+**Sélecteurs de test** : `order-reorder`
+
 ### 5.9 Compte
 
 #### EF-COMPTE-01 : Créer un compte
@@ -1276,6 +1384,60 @@ Alors l'erreur VALIDATION_ERROR s'affiche
 ```
 
 **Sélecteurs de test** : `profile-{id}`, `profile-submit`
+
+#### EF-COMPTE-04 : Changer son mot de passe
+
+**Besoin.** En tant que client, je veux changer mon mot de passe afin de protéger mon compte.
+
+**Accès.** Bas de la vue Profil.
+
+**Préconditions.** Client connecté.
+
+**Parcours nominal**
+
+1. Le client saisit son mot de passe actuel, le nouveau et sa confirmation.
+2. Le système enregistre le nouveau mot de passe et ferme les autres sessions du compte. La session en cours reste ouverte.
+3. « Mot de passe modifié. » s'affiche et un e-mail simulé est créé.
+
+**Parcours alternatifs et erreurs**
+
+| Cas                           | Déclencheur                                       | Comportement attendu                       | Message exact                                                     | Code d'erreur                |
+| ----------------------------- | ------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------- | ---------------------------- |
+| Mot de passe actuel faux      | Mauvaise saisie                                   | Mot de passe inchangé                      | « Identifiant ou mot de passe incorrect. Vérifiez votre saisie. » | `INVALID_CREDENTIALS`        |
+| 5 échecs                      | Mauvaises saisies répétées                        | Changement et connexion bloqués 15 minutes | « Trop de tentatives. Réessayez dans 15 minutes. »                | `ACCOUNT_TEMPORARILY_LOCKED` |
+| Nouveau mot de passe invalide | Trop faible, identique à l'actuel ou mal confirmé | Mot de passe inchangé, champ marqué        | « Certains champs sont invalides. {fields} »                      | `VALIDATION_ERROR`           |
+
+**Champs**
+
+| Champ                | Obligatoire | Format et valeurs                                                   | Valeur par défaut | Contrôle  |
+| -------------------- | ----------- | ------------------------------------------------------------------- | ----------------- | --------- |
+| Mot de passe actuel  | Oui         | Texte                                                               | Vide              | À l'envoi |
+| Nouveau mot de passe | Oui         | 8 à 128 caractères, une lettre et un chiffre, différent de l'actuel | Vide              | À l'envoi |
+| Confirmation         | Oui         | Identique au nouveau                                                | Vide              | À l'envoi |
+
+**Règles de gestion**
+
+| ID           | Règle                                                                                  | Source                                             | Preuve    |
+| ------------ | -------------------------------------------------------------------------------------- | -------------------------------------------------- | --------- |
+| `API-PWD-01` | Le changement ferme les autres sessions du compte, pas la session en cours             | `src/backend/handlers/account.js`, `accountRoutes` | [Vérifié] |
+| `API-PWD-02` | Les échecs comptent avec ceux de la connexion : 5 échecs bloquent le compte 15 minutes | `src/backend/handlers/auth.js`, `recordFailure`    | [Vérifié] |
+| `WEB-PWD-01` | Le formulaire marque le champ à corriger et se vide après un succès                    | `src/ui/views/account.js`, `profileView`           | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-COMPTE-09 (API-PWD-01)
+Étant donné standard_user connecté dans deux navigateurs avec l'API Node
+Quand il change son mot de passe dans le premier
+Alors le second doit se reconnecter avec le nouveau mot de passe
+
+# CA-COMPTE-10 (API-PWD-02)
+Étant donné 5 mots de passe actuels faux
+Quand je saisis le bon
+Alors l'erreur ACCOUNT_TEMPORARILY_LOCKED s'affiche
+```
+
+**Sélecteurs de test** : `password-current`, `password-new`, `password-confirm`, `password-submit`
 
 ### 5.10 Fidélité
 
@@ -1872,6 +2034,102 @@ Et la barre QA indique « local (mémoire) »
 
 **Sélecteurs de test** : `boot-reset`
 
+#### EF-QA-05 : Suivre des exercices QA
+
+**Besoin.** En tant que testeur, je veux des exercices guidés afin de m'entraîner avec un objectif.
+
+**Accès.** Lien « Exercices QA » du pied de page, ou `#/exercises`.
+
+**Préconditions.** Aucune.
+
+**Parcours nominal**
+
+1. Le testeur choisit un niveau : débutant, intermédiaire ou avancé.
+2. Chaque exercice donne un objectif, un compte et un point de départ.
+3. Il clique sur « Commencer », puis coche l'exercice une fois fait. La progression reste dans le navigateur.
+
+**Champs**
+
+| Champ  | Obligatoire | Format et valeurs                     | Valeur par défaut | Contrôle |
+| ------ | ----------- | ------------------------------------- | ----------------- | -------- |
+| Niveau | Non         | Tous, débutant, intermédiaire, avancé | Tous              | Liste    |
+| Fait   | Non         | Case                                  | Non cochée        | —        |
+
+**Règles de gestion**
+
+| ID           | Règle                                                                     | Source                                       | Preuve    |
+| ------------ | ------------------------------------------------------------------------- | -------------------------------------------- | --------- |
+| `WEB-EXO-01` | 16 exercices, filtrés par niveau. La progression survit à un rechargement | `src/ui/views/exercises.js`, `exercisesView` | [Vérifié] |
+| `WEB-EXO-02` | Un exercice ne donne jamais la solution                                   | `src/ui/exercises.js`, `EXERCISES`           | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-QA-08 (WEB-EXO-01)
+Étant donné la vue Exercices QA
+Quand je choisis « Débutant »
+Alors 6 exercices s'affichent
+
+# CA-QA-09 (WEB-EXO-01)
+Étant donné l'exercice EXO-01 coché
+Quand je recharge la page
+Alors il est encore coché
+```
+
+**Sélecteurs de test** : `nav-{id}`, `exercise-level`, `exercises-progress`, `exercise-{id}`, `exercise-start-{id}`, `exercise-done-{id}`
+
+#### EF-QA-06 : Consulter les e-mails simulés
+
+**Besoin.** En tant que testeur, je veux voir les e-mails que la boutique aurait envoyés.
+
+**Accès.** Lien « E-mails simulés » du pied de page, ou `#/emails`.
+
+**Préconditions.** Client connecté. Chacun voit seulement ses e-mails.
+
+**Parcours nominal**
+
+1. Un événement crée un e-mail : inscription, accord pour la newsletter, mot de passe changé, commande confirmée, expédiée, livrée ou annulée, retour demandé ou remboursé, produit de retour en stock.
+2. La vue affiche les e-mails du plus récent au plus ancien, dans la langue de l'interface.
+3. Un lien mène à la commande ou au produit concerné.
+
+**Parcours alternatifs et erreurs**
+
+| Cas          | Déclencheur           | Comportement attendu | Message exact    | Code d'erreur |
+| ------------ | --------------------- | -------------------- | ---------------- | ------------- |
+| Aucun e-mail | Compte sans événement | État vide            | « Aucun e-mail » | —             |
+
+**Règles de gestion**
+
+| ID            | Règle                                                                                                          | Source                                         | Preuve    |
+| ------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------- |
+| `API-MAIL-01` | Un e-mail par changement de statut d'une commande. Un client ne lit que ses e-mails                            | `src/backend/emails.js`, `sendStatusEmail`     | [Vérifié] |
+| `API-MAIL-02` | Une alerte de stock crée un seul e-mail                                                                        | `src/backend/handlers/admin.js`, `adminRoutes` | [Vérifié] |
+| `API-MAIL-03` | Les e-mails figurent dans l'export, disparaissent avec le compte et sont purgés après 1 an                     | `src/backend/handlers/account.js`, `eraseUser` | [Vérifié] |
+| `API-MAIL-04` | Les e-mails ont leur propre numérotation : ils ne décalent pas les numéros de commande obtenus avec une graine | `src/backend/emails.js`, `sendEmail`           | [Vérifié] |
+| `WEB-MAIL-01` | Le texte suit la langue de l'interface                                                                         | `src/ui/views/account.js`, `emailsView`        | [Vérifié] |
+| `WEB-MAIL-02` | Chaque modèle d'e-mail a un objet et un texte                                                                  | `src/i18n/fr.json`                             | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-QA-10 (API-MAIL-01)
+Étant donné standard_user sans e-mail
+Quand il passe une commande
+Alors un e-mail « Commande … confirmée » affiche le numéro et le total
+
+# CA-QA-11 (API-MAIL-02)
+Étant donné une alerte sur le produit 9
+Quand admin_user passe son stock à 5
+Alors un seul e-mail « … est de retour en stock » apparaît
+
+# CA-QA-12 (API-MAIL-03)
+Étant donné un client qui a des e-mails
+Quand il supprime son compte
+Alors ses e-mails sont supprimés
+```
+
+**Sélecteurs de test** : `nav-{id}`, `email-{id}`, `email-subject-{id}`
+
 ## 6. Cycle de vie d'une commande
 
 ```mermaid
@@ -1960,6 +2218,7 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
 | `error.ACCOUNT_LOCKED`                   | Ce compte est verrouillé. Utilisez un autre compte de démo.                            | `locked_user` avec le bon mot de passe                                              |
 | `error.NOT_FOUND`                        | Ressource introuvable.                                                                 | Route inconnue, ou route de démo hors mode démo                                     |
 | `error.PRODUCT_NOT_FOUND`                | Ce produit n'existe pas ou n'est plus disponible.                                      | Produit inconnu, ou désactivé pour un client                                        |
+| `error.REVIEW_NOT_FOUND`                 | Vous n'avez pas d'avis sur ce produit.                                                 | Avis à modifier ou supprimer absent                                                 |
 | `error.ORDER_NOT_FOUND`                  | Commande introuvable.                                                                  | Commande inconnue ou d'un autre client                                              |
 | `error.QUOTE_NOT_FOUND`                  | Le devis est introuvable. Revenez au panier.                                           | Devis inconnu ou d'un autre client                                                  |
 | `error.METHOD_NOT_ALLOWED`               | Action non autorisée.                                                                  | Méthode HTTP non prévue. L'en-tête `Allow` liste les méthodes                       |
@@ -1998,53 +2257,60 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
 
 ### 8.2 Autres messages, états vides et confirmations
 
-| Clé                                | Texte                                                                        | Condition d'affichage                          |
-| ---------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
-| `cart.invalidQuantity`             | Saisissez une quantité entière entre 0 et 20.                                | Quantité décimale, négative ou au-dessus de 20 |
-| `cart.notEnoughStock`              | Stock insuffisant pour {name}.                                               | Ajout au-dessus du stock ou de 20 unités       |
-| `checkout.missing`                 | Complétez tous les champs obligatoires. {fields}                             | Étape Adresse incomplète                       |
-| `checkout.totalUpdated`            | Le total a été recalculé. Vérifiez-le, puis validez la commande.             | Total absent au moment de commander            |
-| `compare.full`                     | Vous pouvez comparer {max} produits au maximum.                              | Quatrième produit                              |
-| `wishlist.signIn`                  | Connectez-vous pour enregistrer des favoris.                                 | Visiteur qui clique sur ♡                      |
-| `product.alertLogin`               | Connectez-vous pour être prévenu(e) du retour en stock.                      | Visiteur sur un produit en rupture             |
-| `checkout.installmentsUnavailable` | Paiement en 3 ou 4 fois disponible de 100 € à 2 000 €.                       | Total hors de 100 € à 2 000 €                  |
-| `returns.reason.DEADLINE_PASSED`   | Le délai de rétractation de 14 jours est dépassé (date limite : {deadline}). | Simulation de retour après 14 jours            |
-| `returns.reason.NOT_DELIVERED`     | Le retour sera possible après la livraison.                                  | Simulation de retour avant la livraison        |
-| `catalog.emptyTitle`               | Aucun produit trouvé                                                         | Aucun résultat                                 |
-| `cart.emptyTitle`                  | Votre panier est vide                                                        | Panier vide                                    |
-| `wishlist.emptyTitle`              | Aucun favori                                                                 | Aucun favori                                   |
-| `compare.emptyTitle`               | Aucun produit à comparer                                                     | Aucun produit à comparer                       |
-| `orders.emptyTitle`                | Aucune commande                                                              | Aucune commande                                |
-| `loyalty.empty`                    | Aucun mouvement pour le moment.                                              | Aucun mouvement de points                      |
-| `product.noReviews`                | Pas encore d'avis.                                                           | Produit sans avis client                       |
-| `admin.noData`                     | Aucune vente sur la période.                                                 | Période sans vente                             |
-| `admin.noOrders`                   | Aucune commande.                                                             | Aucune commande dans la boutique               |
-| `admin.noReorder`                  | Aucun produit à réapprovisionner.                                            | Rien à recommander                             |
-| `notFound.title`                   | Page introuvable                                                             | Adresse inconnue                               |
-| `forbidden.title`                  | Accès refusé                                                                 | Client sur l'administration                    |
-| `app.bootErrorTitle`               | L'application n'a pas pu démarrer                                            | Démarrage impossible                           |
-| `cart.added`                       | {name} ajouté au panier.                                                     | Produit ajouté                                 |
-| `cart.couponApplied`               | Code {code} appliqué.                                                        | Code accepté                                   |
-| `wishlist.saved`                   | Ajouté aux favoris.                                                          | Favori ajouté                                  |
-| `wishlist.removed`                 | Retiré des favoris.                                                          | Favori retiré                                  |
-| `product.reviewPosted`             | Merci pour votre avis.                                                       | Avis publié                                    |
-| `product.alertSaved`               | Alerte enregistrée.                                                          | Alerte créée                                   |
-| `confirmation.message`             | Commande {id} confirmée.                                                     | Commande créée                                 |
-| `orders.cancelled`                 | Commande {id} annulée.                                                       | Commande annulée                               |
-| `returns.done`                     | Demande de retour enregistrée.                                               | Retour demandé                                 |
-| `login.welcome`                    | Bienvenue {name} !                                                           | Connexion                                      |
-| `register.done`                    | Compte créé, vous êtes connecté(e).                                          | Inscription                                    |
-| `profile.saved`                    | Profil enregistré.                                                           | Profil modifié                                 |
-| `preferences.saved`                | Préférences enregistrées.                                                    | Préférences modifiées                          |
-| `consent.saved`                    | Vos choix ont été enregistrés.                                               | Choix de cookies                               |
-| `myData.consentSaved`              | Consentement mis à jour.                                                     | Choix de newsletter                            |
-| `myData.exported`                  | Export téléchargé.                                                           | Export téléchargé                              |
-| `myData.deleted`                   | Votre compte a été supprimé.                                                 | Compte supprimé                                |
-| `admin.productSaved`               | Produit enregistré.                                                          | Produit modifié                                |
-| `admin.statusChanged`              | Statut de la commande {id} modifié.                                          | Statut modifié                                 |
-| `admin.purged.done`                | Purge effectuée.                                                             | Purge terminée                                 |
-| `demo.resetDone`                   | Données de démo réinitialisées (scénario {scenario}).                        | Scénario chargé                                |
-| `qa.applied`                       | Réglages QA appliqués.                                                       | Réglage QA appliqué                            |
+| Clé                                | Texte                                                                            | Condition d'affichage                          |
+| ---------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `cart.invalidQuantity`             | Saisissez une quantité entière entre 0 et 20.                                    | Quantité décimale, négative ou au-dessus de 20 |
+| `cart.notEnoughStock`              | Stock insuffisant pour {name}.                                                   | Ajout au-dessus du stock ou de 20 unités       |
+| `checkout.missing`                 | Complétez tous les champs obligatoires. {fields}                                 | Étape Adresse incomplète                       |
+| `checkout.totalUpdated`            | Le total a été recalculé. Vérifiez-le, puis validez la commande.                 | Total absent au moment de commander            |
+| `compare.full`                     | Vous pouvez comparer {max} produits au maximum.                                  | Quatrième produit                              |
+| `wishlist.signIn`                  | Connectez-vous pour enregistrer des favoris.                                     | Visiteur qui clique sur ♡                      |
+| `product.alertLogin`               | Connectez-vous pour être prévenu(e) du retour en stock.                          | Visiteur sur un produit en rupture             |
+| `checkout.installmentsUnavailable` | Paiement en 3 ou 4 fois disponible de 100 € à 2 000 €.                           | Total hors de 100 € à 2 000 €                  |
+| `returns.reason.DEADLINE_PASSED`   | Le délai de rétractation de 14 jours est dépassé (date limite : {deadline}).     | Simulation de retour après 14 jours            |
+| `returns.reason.NOT_DELIVERED`     | Le retour sera possible après la livraison.                                      | Simulation de retour avant la livraison        |
+| `catalog.emptyTitle`               | Aucun produit trouvé                                                             | Aucun résultat                                 |
+| `cart.emptyTitle`                  | Votre panier est vide                                                            | Panier vide                                    |
+| `wishlist.emptyTitle`              | Aucun favori                                                                     | Aucun favori                                   |
+| `compare.emptyTitle`               | Aucun produit à comparer                                                         | Aucun produit à comparer                       |
+| `orders.emptyTitle`                | Aucune commande                                                                  | Aucune commande                                |
+| `loyalty.empty`                    | Aucun mouvement pour le moment.                                                  | Aucun mouvement de points                      |
+| `product.noReviews`                | Pas encore d'avis.                                                               | Produit sans avis client                       |
+| `admin.noData`                     | Aucune vente sur la période.                                                     | Période sans vente                             |
+| `admin.noOrders`                   | Aucune commande.                                                                 | Aucune commande dans la boutique               |
+| `admin.noReorder`                  | Aucun produit à réapprovisionner.                                                | Rien à recommander                             |
+| `notFound.title`                   | Page introuvable                                                                 | Adresse inconnue                               |
+| `forbidden.title`                  | Accès refusé                                                                     | Client sur l'administration                    |
+| `app.bootErrorTitle`               | L'application n'a pas pu démarrer                                                | Démarrage impossible                           |
+| `cart.added`                       | {name} ajouté au panier.                                                         | Produit ajouté                                 |
+| `cart.couponApplied`               | Code {code} appliqué.                                                            | Code accepté                                   |
+| `wishlist.saved`                   | Ajouté aux favoris.                                                              | Favori ajouté                                  |
+| `wishlist.removed`                 | Retiré des favoris.                                                              | Favori retiré                                  |
+| `product.reviewPosted`             | Merci pour votre avis.                                                           | Avis publié                                    |
+| `product.alertSaved`               | Alerte enregistrée.                                                              | Alerte créée                                   |
+| `product.reviewUpdated`            | Avis modifié.                                                                    | Avis modifié                                   |
+| `product.reviewDeleted`            | Avis supprimé.                                                                   | Avis supprimé                                  |
+| `orders.reordered`                 | Articles ajoutés au panier, au prix du jour.                                     | Commande reprise dans le panier                |
+| `orders.reorderMissing`            | Non ajouté : {names} (stock insuffisant, produit retiré ou limite de 20 unités). | Article indisponible                           |
+| `orders.reorderReduced`            | Quantité réduite : {names}.                                                      | Stock inférieur à la quantité                  |
+| `emails.emptyTitle`                | Aucun e-mail                                                                     | Aucun e-mail simulé                            |
+| `confirmation.message`             | Commande {id} confirmée.                                                         | Commande créée                                 |
+| `orders.cancelled`                 | Commande {id} annulée.                                                           | Commande annulée                               |
+| `returns.done`                     | Demande de retour enregistrée.                                                   | Retour demandé                                 |
+| `login.welcome`                    | Bienvenue {name} !                                                               | Connexion                                      |
+| `register.done`                    | Compte créé, vous êtes connecté(e).                                              | Inscription                                    |
+| `profile.saved`                    | Profil enregistré.                                                               | Profil modifié                                 |
+| `password.saved`                   | Mot de passe modifié.                                                            | Mot de passe changé                            |
+| `preferences.saved`                | Préférences enregistrées.                                                        | Préférences modifiées                          |
+| `consent.saved`                    | Vos choix ont été enregistrés.                                                   | Choix de cookies                               |
+| `myData.consentSaved`              | Consentement mis à jour.                                                         | Choix de newsletter                            |
+| `myData.exported`                  | Export téléchargé.                                                               | Export téléchargé                              |
+| `myData.deleted`                   | Votre compte a été supprimé.                                                     | Compte supprimé                                |
+| `admin.productSaved`               | Produit enregistré.                                                              | Produit modifié                                |
+| `admin.statusChanged`              | Statut de la commande {id} modifié.                                              | Statut modifié                                 |
+| `admin.purged.done`                | Purge effectuée.                                                                 | Purge terminée                                 |
+| `demo.resetDone`                   | Données de démo réinitialisées (scénario {scenario}).                            | Scénario chargé                                |
+| `qa.applied`                       | Réglages QA appliqués.                                                           | Réglage QA appliqué                            |
 
 ### 8.3 Formats rappelés dans les messages
 
@@ -2078,6 +2344,9 @@ Ces textes remplacent `{fields}` et s'affichent aussi sous le champ.
 | `invalid.from`                  | Du : date obligatoire.                                                                    |
 | `invalid.to`                    | Au : date obligatoire.                                                                    |
 | `invalid.now`                   | Date et heure : format 2026-12-31T23:59:30+01:00.                                         |
+| `invalid.newPassword`           | Nouveau mot de passe : 8 caractères minimum, dont une lettre et un chiffre.               |
+| `invalid.samePassword`          | Nouveau mot de passe : choisissez un mot de passe différent de l'actuel.                  |
+| `invalid.confirmPassword`       | Confirmation : saisissez le même nouveau mot de passe.                                    |
 
 ## 9. RGPD
 
@@ -2092,6 +2361,7 @@ Le responsable de traitement est fictif. Les règles existent pour être testée
 | Preuve de consentement | 182 jours + 5 ans                                | Supprimée                                                 |
 | Journal technique      | 365 jours                                        | Supprimé                                                  |
 | Alerte de stock        | 365 jours                                        | Supprimée                                                 |
+| E-mail simulé          | 365 jours                                        | Supprimé                                                  |
 | Panier                 | 30 jours                                         | Vidé au chargement de la page                             |
 | Choix de cookies       | 182 jours                                        | Redemandé                                                 |
 | Devis                  | 15 minutes                                       | Supprimé par la purge                                     |

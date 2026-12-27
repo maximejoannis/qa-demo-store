@@ -4,20 +4,20 @@ L'application est un **terrain d'entraînement QA** : le responsable de traiteme
 
 ## Ce qui est testable
 
-| Dispositif                    | Où                                     | Ce qu'on peut vérifier                                                                                     |
-| ----------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Bandeau de consentement       | Première visite                        | « Tout refuser » aussi visible que « Tout accepter », aucune case pré-cochée, choix redemandé après 6 mois |
-| Preuve de consentement        | `POST /api/v1/consents`                | Horodatage, version de la politique, choix enregistrés                                                     |
-| Produits consultés récemment  | Fiche produit, accueil                 | Mémorisés seulement avec le consentement « Personnalisation » ; effacés au retrait                         |
-| Politique de confidentialité  | Pied de page → Confidentialité         | Finalités, bases légales, durées, droits                                                                   |
-| Mentions sous les formulaires | Inscription, commande                  | Information au moment de la collecte                                                                       |
-| Droit d'accès et portabilité  | Compte → Mes données, `GET /me/export` | Export JSON complet, sans hachage de mot de passe                                                          |
-| Rectification                 | Compte → Profil                        | Mise à jour des données                                                                                    |
-| Droit à l'effacement          | `DELETE /me` (mot de passe requis)     | Compte, favoris, points, alertes et sessions supprimés ; commandes conservées mais détachées (pseudonyme)  |
-| Newsletter                    | Inscription, Mes données               | Case non cochée par défaut, retrait possible                                                               |
-| Purge selon les durées        | Admin → Purge, scénario `rgpd-expired` | Suppression ou anonymisation des données échues ; une deuxième purge ne supprime rien de plus              |
-| Minimisation                  | Paiement                               | Seuls les 4 derniers chiffres de la carte sont conservés                                                   |
-| Journaux pseudonymisés        | API Node (sortie console)              | Ni mot de passe, ni jeton, ni identifiant en clair                                                         |
+| Dispositif                    | Où                                     | Ce qu'on peut vérifier                                                                                                     |
+| ----------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Bandeau de consentement       | Première visite                        | « Tout refuser » aussi visible que « Tout accepter », aucune case pré-cochée, choix redemandé après 6 mois                 |
+| Preuve de consentement        | `POST /api/v1/consents`                | Horodatage, version de la politique, choix enregistrés                                                                     |
+| Produits consultés récemment  | Fiche produit, accueil                 | Mémorisés seulement avec le consentement « Personnalisation » ; effacés au retrait                                         |
+| Politique de confidentialité  | Pied de page → Confidentialité         | Finalités, bases légales, durées, droits                                                                                   |
+| Mentions sous les formulaires | Inscription, commande                  | Information au moment de la collecte                                                                                       |
+| Droit d'accès et portabilité  | Compte → Mes données, `GET /me/export` | Export JSON complet, sans hachage de mot de passe                                                                          |
+| Rectification                 | Compte → Profil                        | Mise à jour des données                                                                                                    |
+| Droit à l'effacement          | `DELETE /me` (mot de passe requis)     | Compte, favoris, points, alertes, sessions et e-mails simulés supprimés ; commandes conservées mais détachées (pseudonyme) |
+| Newsletter                    | Inscription, Mes données               | Case non cochée par défaut, retrait possible                                                                               |
+| Purge selon les durées        | Admin → Purge, scénario `rgpd-expired` | Suppression ou anonymisation des données échues ; une deuxième purge ne supprime rien de plus                              |
+| Minimisation                  | Paiement                               | Seuls les 4 derniers chiffres de la carte sont conservés                                                                   |
+| Journaux pseudonymisés        | API Node (sortie console)              | Ni mot de passe, ni jeton, ni identifiant en clair                                                                         |
 
 ## Durées de conservation appliquées par le moteur (`ENG-PRIV-01`)
 
@@ -30,6 +30,7 @@ L'application est un **terrain d'entraînement QA** : le responsable de traiteme
 | Journaux techniques       | 1 an                             |
 | Panier invité             | 30 jours                         |
 | Alerte de retour en stock | 1 an                             |
+| E-mail simulé             | 1 an                             |
 
 ## Rappel
 

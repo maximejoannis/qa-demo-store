@@ -2,6 +2,7 @@ import { ReturnQuoteRequestSchema, ReturnRequestSchema } from '../schemas.js';
 import { parisDate, quoteReturn } from '../../engine/index.js';
 import { SELLER } from '../catalog-data.js';
 import { orderDto } from '../dto.js';
+import { sendEmail, sendStatusEmail } from '../emails.js';
 import { ApiError } from '../errors.js';
 import { ok, parse } from '../router.js';
 import { changeStatus } from '../services.js';
@@ -64,7 +65,9 @@ export const orderRoutes = [
     response: 'OrderSchema',
     async handler(ctx, { params }) {
       const order = await ownedOrder(ctx, String(params.id));
-      return ok(orderDto(await changeStatus(ctx, order, 'Cancelled')));
+      const updated = await changeStatus(ctx, order, 'Cancelled');
+      await sendStatusEmail(ctx, updated);
+      return ok(orderDto(updated));
     },
   },
   {
@@ -127,6 +130,10 @@ export const orderRoutes = [
         },
       };
       await ctx.store.put(C.orders, updated);
+      await sendEmail(ctx, ctx.requireUser(), 'returnRequested', {
+        orderId: order.id,
+        amount: refund.total,
+      });
       return ok(orderDto(updated), 201);
     },
   },

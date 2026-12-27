@@ -85,6 +85,7 @@ export const DEFAULT_RULES = {
     technicalLogDays: 365,
     guestCartDays: 30,
     stockAlertDays: 365,
+    simulatedEmailDays: 365,
   },
   quoteTtlMinutes: 15,
 };

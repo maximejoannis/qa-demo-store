@@ -71,6 +71,9 @@ describe('WEB-CONTRACT data-testid contract and accessibility tour', () => {
     await h.go('#/products/13');
     h.fill('#comment', 'Solid chair');
     await h.submit('[data-form="review"]');
+    await h.click('review-edit');
+    await audit(h, 'review-edit');
+    await h.click('review-edit-cancel');
     await h.click('product-add-wishlist-13');
     await h.go('#/products');
     await h.go('#/wishlist');
@@ -91,6 +94,10 @@ describe('WEB-CONTRACT data-testid contract and accessibility tour', () => {
     await h.go('#/loyalty');
     await h.go('#/profile');
     await audit(h, 'profile');
+    await h.go('#/emails');
+    await audit(h, 'emails');
+    await h.go('#/exercises');
+    await audit(h, 'exercises');
     await h.go('#/preferences');
     await audit(h, 'preferences');
     await h.go('#/my-data');

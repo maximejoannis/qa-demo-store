@@ -85,6 +85,11 @@ export const emptyState = (title, detail, action = true) =>
     ${action ? html`<a class="btn" href="${href('products')}">${t('common.continueShopping')}</a>` : ''}
   </div>`;
 
+const SPECIAL_MESSAGES = new Map([
+  ['incomplete-address', 'invalid.addressParts'],
+  ['same-password', 'invalid.samePassword'],
+]);
+
 /** One sentence per invalid field, from the issues of the API (or of its schemas). */
 export function fieldMessages(issues) {
   const messages = {};
@@ -95,7 +100,7 @@ export function fieldMessages(issues) {
     if (message === 'Too short (min 1)' && t(label) !== label)
       messages[name] = t('invalid.required', { field: t(label) });
     else {
-      const key = message === 'incomplete-address' ? 'invalid.addressParts' : `invalid.${name}`;
+      const key = SPECIAL_MESSAGES.get(message) ?? `invalid.${name}`;
       if (t(key) !== key) messages[name] = t(key);
     }
   }

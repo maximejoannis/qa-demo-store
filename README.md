@@ -6,10 +6,10 @@
 
 [![CI](https://github.com/maximejoannis/qa-demo-store/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maximejoannis/qa-demo-store/actions/workflows/ci.yml)
 [![Site](https://img.shields.io/website?url=https%3A%2F%2Fmaximejoannis.github.io%2Fqa-demo-store%2F&label=site&up_message=en%20ligne&down_message=hors%20ligne)](https://maximejoannis.github.io/qa-demo-store/)
-[![Version](https://img.shields.io/badge/version-2.0.3-2563eb)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-240%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
+[![Version](https://img.shields.io/badge/version-2.1.0-2563eb)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-256%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
 [![Couverture](https://img.shields.io/badge/couverture-99%2C9%20%25-brightgreen)](#-qualité-et-tests)
-[![Traçabilité](https://img.shields.io/badge/r%C3%A8gles%20m%C3%A9tier-94%2F94%20test%C3%A9es-brightgreen)](docs/tracabilite.md)
+[![Traçabilité](https://img.shields.io/badge/r%C3%A8gles%20m%C3%A9tier-104%2F104%20test%C3%A9es-brightgreen)](docs/tracabilite.md)
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla%20ES%20modules-F7DF1E?logo=javascript&logoColor=black)](src)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](index.html)
@@ -65,7 +65,7 @@ QA Demo Store est un **terrain d'entraînement QA**. Ce n'est pas une vraie bout
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | **Tests fonctionnels manuels** | Un parcours d'achat complet, des règles métier documentées au centime près, six comptes contenant des défauts volontaires |
 | **Tests automatisés E2E**      | Des `data-testid` stables, des états d'attente explicites, des données et une horloge pilotables par l'URL                |
-| **Tests d'API**                | 40 opérations REST décrites en OpenAPI, des erreurs normalisées (RFC 9457), une API Node locale facultative               |
+| **Tests d'API**                | 44 opérations REST décrites en OpenAPI, des erreurs normalisées (RFC 9457), une API Node locale facultative               |
 | **Tests d'accessibilité**      | Une interface WCAG 2.2 AA… et un compte qui la casse volontairement                                                       |
 | **RGPD**                       | Consentement, export et suppression des données, durées de conservation et purge                                          |
 
@@ -188,6 +188,10 @@ Bandeau de consentement (« Tout refuser » aussi visible que « Tout accepter �
 
 Tout est détaillé dans le **[guide du testeur](docs/qa/guide-testeur.md)**. L'essentiel :
 
+### Exercices et e-mails simulés
+
+Le pied de page mène à **16 exercices QA** classés par niveau, sans les solutions, et aux **e-mails simulés** : ce que la boutique aurait envoyé, sans envoi réel.
+
 ### Comptes
 
 | Compte          | Mot de passe | Particularité                                 |
@@ -309,18 +313,18 @@ Principes : les montants ne sont **jamais** calculés par l'interface, les champ
 | Suite     | Dossier           |   Tests | Ce qui est vérifié                                                   |
 | --------- | ----------------- | ------: | -------------------------------------------------------------------- |
 | Moteur    | `tests/engine/`   |      76 | Règles de calcul, exemples chiffrés, propriétés (fast-check)         |
-| Back-end  | `tests/backend/`  |      55 | Routes, validation, sessions, défauts volontaires, stockage          |
+| Back-end  | `tests/backend/`  |      62 | Routes, validation, sessions, défauts volontaires, stockage          |
 | Contrat   | `tests/contract/` |      27 | Mêmes réponses sur les 3 adaptateurs (direct, page, HTTP)            |
 | Serveur   | `tests/server/`   |      17 | Cookies, CSRF, CORS, limitation de débit, IDOR, taille des requêtes  |
-| Interface | `tests/ui/`       |      65 | Parcours dans jsdom, accessibilité (axe-core), contrastes, démarrage |
-| **Total** |                   | **240** |                                                                      |
+| Interface | `tests/ui/`       |      74 | Parcours dans jsdom, accessibilité (axe-core), contrastes, démarrage |
+| **Total** |                   | **256** |                                                                      |
 
 | Indicateur                 | Seuil imposé             | Mesuré                        |
 | -------------------------- | ------------------------ | ----------------------------- |
 | Couverture, chaque fichier | ≥ 80 %                   | ✅                            |
 | Couverture du moteur       | ≥ 95 % (branches ≥ 90 %) | ✅                            |
 | Couverture globale         | —                        | 99,9 % lignes · 96 % branches |
-| Règles métier testées      | 100 %                    | 94 / 94                       |
+| Règles métier testées      | 100 %                    | 104 / 104                     |
 
 L'interface est **incluse** dans la mesure de couverture. La CI GitHub Actions lance à chaque push : format, lint, tests avec couverture, contrôle de traçabilité et build. Elle déploie sur GitHub Pages depuis `main`.
 
@@ -338,7 +342,8 @@ L'interface est **incluse** dans la mesure de couverture. La CI GitHub Actions l
 | [Matrice de traçabilité](docs/tracabilite.md)     | Règle → tests qui la couvrent (générée)         |
 | [RGPD](docs/rgpd.md)                              | Dispositifs testables et durées de conservation |
 | [Design tokens](docs/design-tokens.md)            | Couleurs, contrastes, typographie               |
-| [OpenAPI](public/openapi.json)                    | Description des 40 opérations de l'API          |
+| [Product Backlog](docs/PRODUCT_BACKLOG.md)        | User stories livrées et évolutions proposées    |
+| [OpenAPI](public/openapi.json)                    | Description des 44 opérations de l'API          |
 | [Audit de la v1](docs/audit-v1.md)                | Constats qui ont motivé la v2                   |
 | [Rapport v2](docs/rapport-v2.md)                  | Vérifications réalisées et limites connues      |
 | [CHANGELOG](CHANGELOG.md)                         | Historique des versions                         |

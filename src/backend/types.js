@@ -10,6 +10,7 @@ export const C = {
   loyalty: 'loyalty',
   consents: 'consents',
   stockAlerts: 'stockAlerts',
+  emails: 'emails',
   logs: 'logs',
   meta: 'meta',
 };

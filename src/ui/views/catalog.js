@@ -147,6 +147,69 @@ export function catalogView(state) {
     }`;
 }
 
+const ratingOptions = (selected) =>
+  options(
+    [5, 4, 3, 2, 1].map((n) => [n, `★ ${String(n)}`]),
+    selected,
+  );
+
+/** The customer's own review: text and actions, or the edit form. */
+function myReview(state, product, review) {
+  if (!state.data.editingReview)
+    return html`<p>${review.comment}</p>
+      <p class="actions">
+        <button
+          type="button"
+          class="btn btn--ghost btn--small"
+          data-act="reviewEdit"
+          data-testid="${TID.reviewEdit}"
+        >
+          ${t('product.editReview')}
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost btn--small"
+          data-act="reviewDelete"
+          data-id="${product.id}"
+          data-testid="${TID.reviewDelete}"
+        >
+          ${t('product.deleteReview')}
+        </button>
+      </p>`;
+  return html`<form class="form" data-form="reviewEdit" data-testid="${TID.reviewEditForm}">
+    <input type="hidden" name="id" value="${product.id}" />
+    <div class="field">
+      <label for="edit-rating">${t('product.rating')}</label
+      ><select id="edit-rating" name="rating">
+        ${ratingOptions(review.rating)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="edit-comment">${t('product.comment')}</label
+      ><textarea
+        id="edit-comment"
+        name="comment"
+        minlength="3"
+        maxlength="500"
+        required
+        ${attr('aria-invalid', state.invalid?.comment ? 'true' : null)}
+      >
+${review.comment}</textarea>
+    </div>
+    <div class="form__actions">
+      <button class="btn" data-testid="${TID.reviewEditSubmit}">${t('product.saveReview')}</button>
+      <button
+        type="button"
+        class="btn btn--ghost"
+        data-act="reviewCancel"
+        data-testid="${TID.reviewEditCancel}"
+      >
+        ${t('product.cancelEdit')}
+      </button>
+    </div>
+  </form>`;
+}
+
 export function productView(state) {
   const detail = state.data.detail;
   if (!detail) return errorBox(state, state.problem);
@@ -226,7 +289,7 @@ export function productView(state) {
                   html`<li data-testid="${TID.reviewItem(index)}">
                     <strong>${review.author} · ★ ${review.rating}</strong>
                     <span class="muted">${formatDate(review.date)}</span>
-                    <p>${review.comment}</p>
+                    ${review.mine ? myReview(state, product, review) : html`<p>${review.comment}</p>`}
                   </li>`,
               )}
             </ul>`
@@ -239,10 +302,7 @@ export function productView(state) {
               <div class="field">
                 <label for="rating">${t('product.rating')}</label
                 ><select id="rating" name="rating">
-                  ${options(
-                    [5, 4, 3, 2, 1].map((n) => [n, `★ ${String(n)}`]),
-                    5,
-                  )}
+                  ${ratingOptions(5)}
                 </select>
               </div>
               <div class="field">
@@ -253,7 +313,7 @@ export function productView(state) {
                   minlength="3"
                   maxlength="500"
                   required
-                  ${attr('aria-invalid', state.invalid?.comment ? 'true' : null)}
+                  ${attr('aria-invalid', state.invalid?.comment && !state.data.editingReview ? 'true' : null)}
                 ></textarea>
               </div>
               <button class="btn" data-testid="${TID.reviewSubmit}">
