@@ -1,6 +1,6 @@
 # Critères d'acceptation : QA Demo Store
 
-Critères d'acceptation des 58 user stories livrées du [Product Backlog](PRODUCT_BACKLOG.md), soit 275 scénarios.
+Critères d'acceptation des 58 user stories livrées du [Product Backlog](PRODUCT_BACKLOG.md), soit 276 scénarios.
 
 - **Version de référence :** 2.1.0
 - **Date :** 27/12/2026
@@ -249,7 +249,7 @@ Afin de décider de l'acheter.
 
 ÉTANT DONNÉ un visiteur sur la boutique\
 QUAND il ouvre « Practical QA Handbook »\
-ALORS la fiche affiche le prix 24,90 €, « En stock », la catégorie « Livres » et une TVA de 5,5 %
+ALORS la fiche affiche le prix 24,90 €, « En stock » et la catégorie « Livres »
 
 **Scénario 2 – Paiement en plusieurs fois** (`US-03-S2`)
 
@@ -275,6 +275,13 @@ ET le bouton « Ajouter au panier » est absent
 ÉTANT DONNÉ un visiteur\
 QUAND il ouvre l'adresse `#/products/999`\
 ALORS « Ce produit n'existe pas ou n'est plus disponible. » s'affiche
+
+**Scénario 6 – Taux de TVA en français** (`US-03-S6`)
+
+ÉTANT DONNÉ la boutique en français\
+QUAND le visiteur ouvre la fiche « Practical QA Handbook »\
+ALORS le taux de TVA affiché est « 5,5 % », avec une virgule\
+_Écart connu : EC-38_
 
 **Référence :** [EF-PROD-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-01--consulter-une-fiche-produit), règles `WEB-PDP-01`, `WEB-PDP-03`, `RG-PROD-01`
 
@@ -1560,9 +1567,9 @@ ALORS « Pas encore d'avis. » s'affiche
 
 **Scénario 2 – Moyenne des avis** (`US-24-S2`)
 
-ÉTANT DONNÉ 2 avis sur « Automation Patterns », de 5 et 4 étoiles\
+ÉTANT DONNÉ 2 avis sur « Automation Patterns », de 5 et 3 étoiles\
 QUAND un visiteur cherche ce produit dans la boutique\
-ALORS sa carte affiche la note 4.5 et 2 avis
+ALORS sa carte affiche la note 4 et 2 avis
 
 **Scénario 3 – Ordre des avis** (`US-24-S3`)
 
@@ -3011,8 +3018,9 @@ ALORS « Consultés récemment » n'est pas affiché
 **Scénario 4 – Accord retiré** (`US-45-S4`)
 
 ÉTANT DONNÉ une liste de produits consultés\
-QUAND le visiteur refuse tout dans « Gérer mes cookies », puis ouvre à nouveau la boutique\
-ALORS « Consultés récemment » n'est plus affiché
+QUAND le visiteur clique sur « Gérer mes cookies », puis sur « Tout refuser »\
+ALORS la liste disparaît aussitôt\
+_Écart connu : EC-39_
 
 **Référence :** [EF-PROD-04](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-04--retrouver-les-produits-consultés-récemment), règles `WEB-RGPD-02`, `RG-PROD-02`
 
@@ -3429,16 +3437,16 @@ ALORS la boutique affiche toujours 4 produits, triés par « Prix croissant »
 
 | Priorité  | User stories | Scénarios |
 | --------- | ------------ | --------- |
-| P1        | 11           | 65        |
+| P1        | 11           | 66        |
 | P2        | 35           | 163       |
 | P3        | 12           | 47        |
-| **Total** | **58**       | **275**   |
+| **Total** | **58**       | **276**   |
 
 | User story | Priorité | Scénarios | Spécification                                                                                                  | Règles                                                                                                | Écarts connus |
 | ---------- | -------- | --------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------- |
 | US-01      | P1       | 6         | [EF-CAT-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-cat-01--parcourir-le-catalogue)                          | `ENG-CAT-01`, `ENG-CAT-02`, `ENG-CAT-05`, `API-CAT-01`, `API-CAT-02`                                  | —             |
 | US-02      | P1       | 6         | [EF-CAT-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-cat-01--parcourir-le-catalogue)                          | `ENG-CAT-03`                                                                                          | —             |
-| US-03      | P1       | 5         | [EF-PROD-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-01--consulter-une-fiche-produit)                   | `WEB-PDP-01`, `WEB-PDP-03`, `RG-PROD-01`                                                              | —             |
+| US-03      | P1       | 6         | [EF-PROD-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-01--consulter-une-fiche-produit)                   | `WEB-PDP-01`, `WEB-PDP-03`, `RG-PROD-01`                                                              | EC-38         |
 | US-04      | P1       | 5         | [EF-PROD-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-01--consulter-une-fiche-produit)                   | `WEB-PDP-01`, `RG-PROD-01`                                                                            | —             |
 | US-05      | P1       | 6         | [EF-PANIER-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-panier-01--gérer-son-panier)                          | `ENG-QUOTE-01`, `WEB-CART-02`, `WEB-CART-05`                                                          | EC-22         |
 | US-06      | P1       | 4         | [EF-PANIER-03](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-panier-03--estimer-la-livraison-et-le-total)          | `ENG-VAT-01`, `ENG-VAT-02`, `ENG-VAT-03`, `ENG-MONEY-01`, `ENG-MONEY-02`, `WEB-CART-01`, `API-CHK-01` | —             |
@@ -3485,7 +3493,7 @@ ALORS la boutique affiche toujours 4 produits, triés par « Prix croissant »
 | US-42      | P3       | 5         | [EF-FAV-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-fav-01--gérer-ses-favoris)                               | `WEB-CAT-04`, `API-CAT-05`, `RG-FAV-01`                                                               | EC-17         |
 | US-43      | P3       | 2         | [EF-FAV-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-fav-01--gérer-ses-favoris)                               | `API-CAT-05`                                                                                          | —             |
 | US-44      | P3       | 4         | [EF-COMP-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-comp-01--comparer-des-produits)                         | `WEB-CAT-03`, `RG-COMP-01`                                                                            | —             |
-| US-45      | P3       | 4         | [EF-PROD-04](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-04--retrouver-les-produits-consultés-récemment)    | `WEB-RGPD-02`, `RG-PROD-02`                                                                           | —             |
+| US-45      | P3       | 4         | [EF-PROD-04](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-04--retrouver-les-produits-consultés-récemment)    | `WEB-RGPD-02`, `RG-PROD-02`                                                                           | EC-39         |
 | US-46      | P3       | 5         | [EF-PROD-03](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-prod-03--être-prévenu-dun-retour-en-stock)              | `API-CAT-04`, `WEB-PDP-02`, `API-MAIL-02`                                                             | —             |
 | US-47      | P3       | 5         | [EF-FID-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-fid-01--gagner-et-utiliser-des-points-de-fidélité)       | `ENG-LOY-01`, `ENG-LOY-02`, `ENG-LOY-04`, `WEB-ACC-05`                                                | —             |
 | US-48      | P3       | 5         | [EF-FID-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-fid-01--gagner-et-utiliser-des-points-de-fidélité)       | `ENG-LOY-03`, `API-CHK-01`                                                                            | EC-20         |
