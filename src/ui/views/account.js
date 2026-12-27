@@ -104,7 +104,50 @@ export function profileView(state) {
       </fieldset>
       <p class="muted small">${t('privacy.formNotice')}</p>
       <button class="btn" data-testid="${TID.profileSubmit}">${t('profile.save')}</button>
+    </form>
+    <h2>${t('password.title')}</h2>
+    <form class="form form--narrow" data-form="password">
+      <p class="muted small">${t('password.intro')}</p>
+      ${field(state, { name: 'currentPassword', type: 'password', label: t('form.currentPassword'), required: true, autocomplete: 'current-password', testid: TID.passwordCurrent })}
+      ${field(state, { name: 'newPassword', type: 'password', label: t('form.newPassword'), required: true, autocomplete: 'new-password', hint: t('register.passwordHint'), testid: TID.passwordNew })}
+      ${field(state, { name: 'confirmPassword', type: 'password', label: t('form.confirmPassword'), required: true, autocomplete: 'new-password', testid: TID.passwordConfirm })}
+      <button class="btn" data-testid="${TID.passwordSubmit}">${t('password.save')}</button>
     </form>`;
+}
+
+/** Simulated mailbox: the texts are written here, from the template and data stored by the API. */
+export function emailsView(state) {
+  const items = state.data.emails ?? [];
+  const intro = html`<h1>${t('emails.title')}</h1>
+    <p>${t('emails.intro')}</p>`;
+  if (!items.length)
+    return html`${intro} ${emptyState(t('emails.emptyTitle'), t('emails.emptyText'))}`;
+  return html`${intro}
+    <ul class="plain-list">
+      ${items.map((email) => {
+        const { total, amount, ...data } = email.data;
+        const params = {
+          ...data,
+          name: state.user?.firstName ?? '',
+          total: money(total ?? 0),
+          amount: money(amount ?? 0),
+        };
+        return html`<li
+          class="card"
+          data-testid="${TID.emailItem(email.id)}"
+          data-template="${email.template}"
+        >
+          <h2 class="card__heading" data-testid="${TID.emailSubject(email.id)}">
+            ${t(`email.${email.template}.subject`, params)}
+          </h2>
+          <p class="muted">${t('emails.meta', { to: email.to, date: formatDate(email.date) })}</p>
+          <p>${t('emails.hello', params)}</p>
+          <p>${t(`email.${email.template}.text`, params)}</p>
+          ${data.orderId ? html`<p><a href="${href('orders', data.orderId)}">${t('emails.order')}</a></p>` : ''}
+          ${data.productId ? html`<p><a href="${href('products', data.productId)}">${t('emails.product')}</a></p>` : ''}
+        </li>`;
+      })}
+    </ul>`;
 }
 
 export function loyaltyView(state) {

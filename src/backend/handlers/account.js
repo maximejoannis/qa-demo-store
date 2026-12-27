@@ -1,15 +1,18 @@
 import {
   AccountConsentsRequestSchema,
   DeleteAccountRequestSchema,
+  PasswordChangeRequestSchema,
   ProfileUpdateSchema,
   VisitorConsentRequestSchema,
 } from '../schemas.js';
 import { nextTier } from '../../engine/index.js';
 import { orderDto } from '../dto.js';
+import { emailsOf, sendEmail } from '../emails.js';
 import { ApiError } from '../errors.js';
-import { ok, parse } from '../router.js';
+import { committedFailure, ok, parse } from '../router.js';
 import { loyaltyContext } from '../services.js';
 import { C } from '../types.js';
+import { assertNotLocked, recordFailure } from './auth.js';
 
 const POLICY_VERSION = '2026-10';
 
@@ -64,6 +67,7 @@ async function exportData(ctx, user) {
     stockAlerts: (await ctx.store.list(C.stockAlerts))
       .filter((alert) => alert.userId === user.id)
       .map(({ productId, date, notified }) => ({ productId, date, notified })),
+    emails: await emailsOf(ctx, user.id),
     consents: (await ctx.store.list(C.consents))
       .filter((consent) => consent.subject === subject)
       .map(({ kind, choices, policyVersion, date }) => ({ kind, choices, policyVersion, date })),
@@ -109,6 +113,53 @@ export const accountRoutes = [
     },
   },
   {
+    method: 'PUT',
+    path: '/me/password',
+    auth: 'user',
+    tag: 'account',
+    summary: 'Change my password (closes my other sessions)',
+    request: 'PasswordChangeRequestSchema',
+    status: 204,
+    async handler(ctx, { body, sessionToken }) {
+      const user = ctx.requireUser();
+      const input = parse(PasswordChangeRequestSchema, body);
+      assertNotLocked(ctx, user);
+      if (!(await ctx.deps.crypto.verifyPassword(input.currentPassword, user.passwordHash))) {
+        const remainingAttempts = await recordFailure(ctx, user);
+        await ctx.log('password_change_failure', user.id);
+        return committedFailure(
+          new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid password', {
+            details: { remainingAttempts },
+          }),
+        );
+      }
+      await ctx.store.put(C.users, {
+        ...user,
+        passwordHash: await ctx.deps.crypto.hashPassword(input.newPassword),
+        failedLogins: 0,
+        lastActivityAt: ctx.today,
+      });
+      const current = await ctx.deps.crypto.sha256Hex(sessionToken);
+      for (const session of await ctx.store.list(C.sessions)) {
+        if (session.userId === user.id && session.id !== current)
+          await ctx.store.delete(C.sessions, session.id);
+      }
+      await sendEmail(ctx, user, 'passwordChanged');
+      await ctx.log('password_changed', user.id);
+      return { status: 204 };
+    },
+  },
+  {
+    method: 'GET',
+    path: '/me/emails',
+    auth: 'user',
+    tag: 'account',
+    summary: 'My simulated e-mails, newest first (nothing is ever sent)',
+    async handler(ctx) {
+      return ok({ items: await emailsOf(ctx, ctx.requireUser().id) });
+    },
+  },
+  {
     method: 'GET',
     path: '/me/loyalty',
     auth: 'user',
@@ -148,6 +199,7 @@ export const accountRoutes = [
       await recordConsent(ctx, await ctx.pseudonym(user.id), 'newsletter', {
         newsletter: input.newsletter,
       });
+      if (input.newsletter && !user.newsletter) await sendEmail(ctx, user, 'newsletterConfirmed');
       return ok({ newsletter: input.newsletter });
     },
   },
@@ -221,6 +273,9 @@ export async function eraseUser(ctx, user) {
   }
   for (const session of await ctx.store.list(C.sessions)) {
     if (session.userId === user.id) await ctx.store.delete(C.sessions, session.id);
+  }
+  for (const email of await ctx.store.list(C.emails)) {
+    if (email.userId === user.id) await ctx.store.delete(C.emails, email.id);
   }
   for (const quote of await ctx.store.list(C.quotes)) {
     if (quote.userId === user.id) await ctx.store.delete(C.quotes, quote.id);

@@ -14,6 +14,7 @@ import {
 } from './state.js';
 import { adminView } from './views/admin.js';
 import {
+  emailsView,
   forbiddenView,
   loginView,
   loyaltyView,
@@ -28,6 +29,7 @@ import {
 import { catalogView, compareView, productView } from './views/catalog.js';
 import { cartView, checkoutView, confirmationView } from './views/checkout.js';
 import { fieldMessages, invalidFields, problemText } from './views/components.js';
+import { exercisesView } from './views/exercises.js';
 import { layout } from './views/layout.js';
 import { invoiceView, orderDetailView, ordersView } from './views/orders.js';
 
@@ -50,6 +52,8 @@ const VIEWS = {
   wishlist: wishlistView,
   profile: profileView,
   loyalty: loyaltyView,
+  emails: emailsView,
+  exercises: exercisesView,
   preferences: preferencesView,
   'my-data': myDataView,
   privacy: privacyView,
@@ -125,6 +129,7 @@ export class App {
       consentCustomize: false,
       compare: [],
       recentlyViewed: this.persisted.read('recent', []),
+      exercises: { level: '', done: this.persisted.read('exercises', []) },
       qa: {
         visible: params.get('qa') === '1' || prefs.qa === true,
         latency: Number(params.get('latency') ?? 0) || 0,
@@ -370,6 +375,10 @@ export class App {
       case 'loyalty':
         this.state.data.loyalty = await api.get('/me/loyalty');
         return;
+      case 'emails':
+        this.state.data.emails = (await api.get('/me/emails')).items;
+        this.state.data.empty = !this.state.data.emails.length;
+        return;
       case 'my-data':
         this.state.data.consents = await api.get('/me/consents');
         return;
@@ -590,6 +599,20 @@ export class App {
         await this.addToCart(Number(id), 1);
         await this.toggleWish(Number(id));
       },
+      reorder: () => this.reorder(this.state.data.order),
+      reviewEdit: () => {
+        this.state.data.editingReview = true;
+        return Promise.resolve();
+      },
+      reviewCancel: () => {
+        this.state.data.editingReview = false;
+        return Promise.resolve();
+      },
+      reviewDelete: () =>
+        this.mutate(
+          () => this.deps.api.delete(`/products/${id}/reviews/mine`),
+          t('product.reviewDeleted'),
+        ),
       returnQuote: () => this.returnRequest(target.closest('form'), true),
       exportData: async () => {
         const data = await this.deps.api.get('/me/export');
@@ -659,6 +682,14 @@ export class App {
             }),
           t('product.reviewPosted'),
         ),
+      reviewEdit: () =>
+        this.mutate(async () => {
+          await this.deps.api.put(`/products/${values('id')}/reviews/mine`, {
+            rating: Number(values('rating')),
+            comment: values('comment'),
+          });
+          this.state.data.editingReview = false;
+        }, t('product.reviewUpdated')),
       stockAlert: () =>
         this.mutate(
           () =>
@@ -684,6 +715,16 @@ export class App {
               country: values('country'),
             }),
           t('profile.saved'),
+        ),
+      password: () =>
+        this.mutate(
+          () =>
+            this.deps.api.put('/me/password', {
+              currentPassword: values('currentPassword'),
+              newPassword: values('newPassword'),
+              confirmPassword: values('confirmPassword'),
+            }),
+          t('password.saved'),
         ),
       preferences: async () => {
         this.state.theme = values('theme') === 'dark' ? 'dark' : 'light';
@@ -754,6 +795,13 @@ export class App {
       else if (this.state.route.name === 'checkout') this.state.checkout.country = input.value;
       else this.state.country = input.value;
       await this.safe(() => this.refreshQuote());
+    } else if (input.dataset.level !== undefined) {
+      this.state.exercises.level = input.value;
+    } else if (input.dataset.exercise !== undefined) {
+      const { exercises } = this.state;
+      const others = exercises.done.filter((other) => other !== input.dataset.exercise);
+      exercises.done = input.checked ? [...others, input.dataset.exercise] : others;
+      this.persisted.write('exercises', exercises.done);
     } else if (form?.dataset.form === 'search' && input instanceof HTMLSelectElement) {
       form.requestSubmit();
       return;
@@ -807,6 +855,42 @@ export class App {
       : [...this.state.cart, { productId, qty }];
     this.saveCart();
     this.say(t('cart.added', { name: product.name }));
+  }
+  /** Puts the articles of an order back in the cart, within today's stock and the 20-unit limit. */
+  async reorder(order) {
+    const missing = [];
+    const reduced = [];
+    const cart = this.state.cart.map((line) => ({ ...line }));
+    for (const line of order.lines) {
+      let stock = 0;
+      try {
+        ({ stock } = (await this.deps.api.get(`/products/${String(line.productId)}`)).product);
+      } catch (error) {
+        if (!(error instanceof ApiProblem) || error.problem.code !== 'PRODUCT_NOT_FOUND')
+          throw error;
+      }
+      const current = cart.find((other) => other.productId === line.productId);
+      const added = Math.min(line.qty, Math.min(20, stock) - (current?.qty ?? 0));
+      if (added <= 0) {
+        missing.push(line.name);
+        continue;
+      }
+      if (added < line.qty) reduced.push(line.name);
+      if (current) current.qty += added;
+      else cart.push({ productId: line.productId, qty: added });
+    }
+    const notes = [
+      missing.length && t('orders.reorderMissing', { names: missing.join(', ') }),
+      reduced.length && t('orders.reorderReduced', { names: reduced.join(', ') }),
+    ].filter(Boolean);
+    if (missing.length === order.lines.length) {
+      this.say(notes.join(' '), true);
+      return;
+    }
+    this.state.cart = cart;
+    this.saveCart();
+    this.say([t('orders.reordered'), ...notes].join(' '), notes.length > 0);
+    this.goTo(href('cart'));
   }
   async setQty(productId, qty) {
     if (!Number.isInteger(qty) || qty < 0 || qty > 20) {

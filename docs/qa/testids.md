@@ -65,6 +65,11 @@ await expect(page.getByTestId('cart-badge')).toHaveText('1');
 | `review-form` | `TID.reviewForm` | v2 |
 | `review-submit` | `TID.reviewSubmit` | v2 |
 | `review-{id}` | `TID.reviewItem` | v2 |
+| `review-edit` | `TID.reviewEdit` | v2 |
+| `review-edit-form` | `TID.reviewEditForm` | v2 |
+| `review-edit-submit` | `TID.reviewEditSubmit` | v2 |
+| `review-edit-cancel` | `TID.reviewEditCancel` | v2 |
+| `review-delete` | `TID.reviewDelete` | v2 |
 | `compare-table` | `TID.compareTable` | v2 |
 | `compare-remove-{id}` | `TID.compareRemove` | v2 |
 | `cart-item-{id}` | `TID.cartItem` | v1 |
@@ -96,6 +101,7 @@ await expect(page.getByTestId('cart-badge')).toHaveText('1');
 | `order-status-{id}` | `TID.orderStatus` | v2 |
 | `order-cancel-{id}` | `TID.orderCancel` | v2 |
 | `order-invoice-{id}` | `TID.orderInvoice` | v2 |
+| `order-reorder` | `TID.orderReorder` | v2 |
 | `return-form` | `TID.returnForm` | v2 |
 | `return-qty-{id}` | `TID.returnQty` | v2 |
 | `return-quote` | `TID.returnQuote` | v2 |
@@ -111,6 +117,12 @@ await expect(page.getByTestId('cart-badge')).toHaveText('1');
 | `wishlist-move-{id}` | `TID.wishlistMove` | v2 |
 | `profile-{id}` | `TID.profileField` | v2 |
 | `profile-submit` | `TID.profileSubmit` | v2 |
+| `password-current` | `TID.passwordCurrent` | v2 |
+| `password-new` | `TID.passwordNew` | v2 |
+| `password-confirm` | `TID.passwordConfirm` | v2 |
+| `password-submit` | `TID.passwordSubmit` | v2 |
+| `email-{id}` | `TID.emailItem` | v2 |
+| `email-subject-{id}` | `TID.emailSubject` | v2 |
 | `loyalty-balance` | `TID.loyaltyBalance` | v2 |
 | `loyalty-tier` | `TID.loyaltyTier` | v2 |
 | `loyalty-history` | `TID.loyaltyHistory` | v2 |
@@ -134,6 +146,11 @@ await expect(page.getByTestId('cart-badge')).toHaveText('1');
 | `reorder-{id}` | `TID.adminReorder` | v2 |
 | `admin-purge` | `TID.adminPurge` | v2 |
 | `admin-purge-result` | `TID.adminPurgeResult` | v2 |
+| `exercise-level` | `TID.exerciseLevel` | v2 |
+| `exercises-progress` | `TID.exercisesProgress` | v2 |
+| `exercise-{id}` | `TID.exerciseItem` | v2 |
+| `exercise-done-{id}` | `TID.exerciseDone` | v2 |
+| `exercise-start-{id}` | `TID.exerciseStart` | v2 |
 | `qa-toolbar` | `TID.qaToolbar` | v2 |
 | `qa-scenario` | `TID.qaScenario` | v2 |
 | `qa-reset` | `TID.qaReset` | v2 |

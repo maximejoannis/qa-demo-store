@@ -37,6 +37,14 @@ export const SCENARIOS = [
 
 const name = () => string({ min: 1, max: 60 });
 const email = () => string({ max: 254, email: true, case: 'lower' });
+const newPassword = () =>
+  string({
+    min: 8,
+    max: 128,
+    trim: false,
+    pattern: /^(?=.*[a-z])(?=.*\d)/i,
+    message: 'Needs a letter and a digit',
+  });
 const productId = () => number({ min: 1, max: 1_000_000 });
 
 export const LoginRequestSchema = object({
@@ -53,13 +61,7 @@ export const RegisterRequestSchema = object(
       pattern: /^[A-Za-z0-9_.-]{3,32}$/,
       message: 'Use 3 to 32 letters, digits, _ . -',
     }),
-    password: string({
-      min: 8,
-      max: 128,
-      trim: false,
-      pattern: /^(?=.*[a-z])(?=.*\d)/i,
-      message: 'Needs a letter and a digit',
-    }),
+    password: newPassword(),
     confirm: string({ max: 128, trim: false }),
     terms: oneOf([true]),
     newsletter: boolean({ optional: true }),
@@ -67,6 +69,20 @@ export const RegisterRequestSchema = object(
   {
     refine: (data, fail) => {
       if (data.password !== data.confirm) fail('confirm', 'mismatch');
+    },
+  },
+);
+
+export const PasswordChangeRequestSchema = object(
+  {
+    currentPassword: string({ min: 1, max: 128, trim: false }),
+    newPassword: newPassword(),
+    confirmPassword: string({ max: 128, trim: false }),
+  },
+  {
+    refine: (data, fail) => {
+      if (data.newPassword === data.currentPassword) fail('newPassword', 'same-password');
+      if (data.newPassword !== data.confirmPassword) fail('confirmPassword', 'mismatch');
     },
   },
 );

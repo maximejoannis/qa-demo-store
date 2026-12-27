@@ -6,6 +6,7 @@ export const PROTECTED = {
   wishlist: 'user',
   profile: 'user',
   loyalty: 'user',
+  emails: 'user',
   'my-data': 'user',
   admin: 'admin',
 };

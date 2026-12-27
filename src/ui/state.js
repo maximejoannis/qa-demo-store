@@ -44,6 +44,7 @@ export const VALID = {
     !Number.isNaN(new Date(value.date).getTime()),
   recent: (value) => Array.isArray(value) && value.every((id) => Number.isInteger(id)),
   cart: (value) => isObject(value) && Array.isArray(value.lines) && isIsoDate(value.updatedAt),
+  exercises: (value) => Array.isArray(value) && value.every((id) => typeof id === 'string'),
   visitor: (value) => typeof value === 'string' && value.length > 0,
 };
 

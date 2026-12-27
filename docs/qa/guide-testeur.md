@@ -64,6 +64,12 @@ Un reset supprime les sessions : reconnectez-vous ensuite.
 
 Ces injections sont faites par le client de la page : la requête n'est pas envoyée.
 
+### Exercices et e-mails simulés
+
+- `#/exercises` (lien « Exercices QA » du pied de page) : 16 exercices par niveau, avec un objectif, un compte et un point de départ. Les solutions n'y sont pas.
+- `#/emails` (lien « E-mails simulés ») ou `GET /api/v1/me/emails` : les messages que la boutique aurait envoyés au client connecté. Rien n'est envoyé. Chaque message porte un `data-template` stable, par exemple `orderConfirmed`.
+- Les scénarios de données ne contiennent aucun e-mail au départ.
+
 ## 4. Sélecteurs et synchronisation
 
 - Contrat des `data-testid` : [`testids.md`](testids.md) (généré). Les identifiants de la v1 sont conservés.

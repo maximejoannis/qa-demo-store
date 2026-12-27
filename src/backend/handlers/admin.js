@@ -1,6 +1,7 @@
 import { AdminProductPatchSchema, AdminStatusPatchSchema, KpiQuerySchema } from '../schemas.js';
 import { computeKpis, parisDate, reorderSuggestions, retentionPlan } from '../../engine/index.js';
 import { orderDto, productDto } from '../dto.js';
+import { sendEmail, sendStatusEmail } from '../emails.js';
 import { ApiError } from '../errors.js';
 import { ok, parse } from '../router.js';
 import { changeStatus } from '../services.js';
@@ -13,6 +14,7 @@ const DELETE_TARGETS = {
   consentProof: [C.consents, 'consentProofsDeleted'],
   technicalLog: [C.logs, 'logsDeleted'],
   stockAlert: [C.stockAlerts, 'stockAlertsDeleted'],
+  simulatedEmail: [C.emails, 'emailsDeleted'],
   guestCart: [C.logs, 'logsDeleted'],
 };
 
@@ -22,6 +24,7 @@ export async function purge(ctx) {
   const consents = await ctx.store.list(C.consents);
   const logs = await ctx.store.list(C.logs);
   const alerts = await ctx.store.list(C.stockAlerts);
+  const emails = await ctx.store.list(C.emails);
   const records = [
     ...users
       .filter((user) => user.role !== 'admin')
@@ -50,6 +53,11 @@ export async function purge(ctx) {
       id: alert.id,
       referenceDate: parisDate(new Date(alert.date)),
     })),
+    ...emails.map((email) => ({
+      category: 'simulatedEmail',
+      id: email.id,
+      referenceDate: parisDate(new Date(email.date)),
+    })),
   ];
   const summary = {
     accountsAnonymized: 0,
@@ -57,6 +65,7 @@ export async function purge(ctx) {
     consentProofsDeleted: 0,
     logsDeleted: 0,
     stockAlertsDeleted: 0,
+    emailsDeleted: 0,
     expiredQuotesDeleted: 0,
     expiredSessionsDeleted: 0,
   };
@@ -118,8 +127,14 @@ export const adminRoutes = [
       await ctx.store.put(C.products, updated);
       if (product.stock <= 0 && updated.stock > 0) {
         for (const alert of await ctx.store.list(C.stockAlerts)) {
-          if (alert.productId === product.id && !alert.notified)
-            await ctx.store.put(C.stockAlerts, { ...alert, notified: true });
+          if (alert.productId !== product.id || alert.notified) continue;
+          await ctx.store.put(C.stockAlerts, { ...alert, notified: true });
+          const customer = await ctx.store.get(C.users, alert.userId);
+          if (customer)
+            await sendEmail(ctx, customer, 'backInStock', {
+              productId: product.id,
+              product: product.name,
+            });
         }
       }
       return ok(productDto(updated, ctx.now));
@@ -147,7 +162,9 @@ export const adminRoutes = [
       const input = parse(AdminStatusPatchSchema, body);
       const order = await ctx.store.get(C.orders, String(params.id));
       if (!order) throw new ApiError(404, 'ORDER_NOT_FOUND', 'Order not found');
-      return ok(orderDto(await changeStatus(ctx, order, input.status)));
+      const updated = await changeStatus(ctx, order, input.status);
+      await sendStatusEmail(ctx, updated);
+      return ok(orderDto(updated));
     },
   },
   {

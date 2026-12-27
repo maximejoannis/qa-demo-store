@@ -137,6 +137,9 @@ export function orderDetailView(state) {
         : ''
     }
     <p class="actions">
+      <button type="button" class="btn" data-act="reorder" data-testid="${TID.orderReorder}">
+        ${t('orders.reorder')}
+      </button>
       <a class="btn btn--ghost" href="${href('orders')}">${t('orders.back')}</a>
       <a class="btn btn--ghost" href="${href('invoice', order.id)}">${t('orders.invoice')}</a>
     </p>`;

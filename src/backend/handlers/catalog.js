@@ -21,6 +21,17 @@ async function visibleProduct(ctx, id) {
   return product;
 }
 
+/** The caller's own review: another customer's review can never be reached through it. */
+async function ownReview(ctx, id) {
+  const user = ctx.requireUser();
+  const product = await visibleProduct(ctx, id);
+  const review = (await ctx.store.list(C.reviews)).find(
+    (candidate) => candidate.productId === product.id && candidate.userId === user.id,
+  );
+  if (!review) throw new ApiError(404, 'REVIEW_NOT_FOUND', 'You have not reviewed this product');
+  return review;
+}
+
 /** FAULT-PRB-02: two product images are swapped for problem_user. */
 function withFaultyImage(ctx, product) {
   if (!faultActive('FAULT-PRB-02', ctx.user, ctx.deps.config)) return product;
@@ -93,11 +104,12 @@ export const catalogRoutes = [
           ctx.now,
           productRating(product, reviews),
         ),
-        reviews: reviews.map(({ author, rating, comment, date }) => ({
+        reviews: reviews.map(({ author, rating, comment, date, userId }) => ({
           author,
           rating,
           comment,
           date: parisDate(new Date(date)),
+          mine: Boolean(ctx.user) && userId === ctx.user.id,
         })),
         stockAlert: alerts,
       });
@@ -138,6 +150,34 @@ export const catalogRoutes = [
         },
         201,
       );
+    },
+  },
+  {
+    method: 'PUT',
+    path: '/products/:id/reviews/mine',
+    auth: 'user',
+    tag: 'catalog',
+    summary: 'Edit my review (its date becomes today)',
+    request: 'ReviewRequestSchema',
+    async handler(ctx, { params, body }) {
+      const input = parse(ReviewRequestSchema, body);
+      const review = await ownReview(ctx, String(params.id));
+      const { rating, comment } = input;
+      await ctx.store.put(C.reviews, { ...review, rating, comment, date: ctx.now.toISOString() });
+      return ok({ author: review.author, rating, comment, date: ctx.today });
+    },
+  },
+  {
+    method: 'DELETE',
+    path: '/products/:id/reviews/mine',
+    auth: 'user',
+    tag: 'catalog',
+    summary: 'Delete my review',
+    status: 204,
+    async handler(ctx, { params }) {
+      const review = await ownReview(ctx, String(params.id));
+      await ctx.store.delete(C.reviews, review.id);
+      return { status: 204 };
     },
   },
   {

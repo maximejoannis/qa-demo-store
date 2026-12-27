@@ -8,8 +8,8 @@ const addYears = (iso, years) =>
  * ENG-PRIV-01: retention deadline and action per data category (values to be validated by a DPO).
  * account: anonymized 3 years after last activity; order/invoice: deleted after 10 years (L123-22);
  * consent proof: consent validity + 5 years; technical logs: 1 year; guest cart: 30 days;
- * stock alert: 1 year.
- * @param {string} category account, order, consentProof, technicalLog, guestCart or stockAlert.
+ * stock alert and simulated e-mail: 1 year.
+ * @param {string} category account, order, consentProof, technicalLog, guestCart, stockAlert or simulatedEmail.
  * @param {string} referenceDate IsoDate.
  * @param {typeof DEFAULT_RULES} [rules]
  * @returns {{ dueDate: string, action: "anonymize" | "delete" }}
@@ -32,6 +32,8 @@ export function retentionDeadline(category, referenceDate, rules = DEFAULT_RULES
       return { dueDate: addDays(referenceDate, r.guestCartDays), action: 'delete' };
     case 'stockAlert':
       return { dueDate: addDays(referenceDate, r.stockAlertDays), action: 'delete' };
+    case 'simulatedEmail':
+      return { dueDate: addDays(referenceDate, r.simulatedEmailDays), action: 'delete' };
   }
 }
 

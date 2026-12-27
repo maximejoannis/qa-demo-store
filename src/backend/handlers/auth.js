@@ -1,5 +1,6 @@
 import { LoginRequestSchema, RegisterRequestSchema } from '../schemas.js';
 import { userDto } from '../dto.js';
+import { sendEmail } from '../emails.js';
 import { ApiError } from '../errors.js';
 import { faultActive, GLITCH_DELAY_MS } from '../faults.js';
 import { committedFailure, ok, parse } from '../router.js';
@@ -8,6 +9,28 @@ import { C } from '../types.js';
 const MAX_FAILURES = 5;
 
 const LOCK_MINUTES = 15;
+
+/** API-AUTH-03: 5 wrong passwords lock the account for 15 minutes (sign-in and password change). */
+export function assertNotLocked(ctx, user) {
+  if (!user.lockedUntil || user.lockedUntil <= ctx.now.toISOString()) return;
+  throw new ApiError(423, 'ACCOUNT_TEMPORARILY_LOCKED', 'Too many attempts. Try again later.', {
+    details: { lockedUntil: user.lockedUntil },
+  });
+}
+
+/** Counts a wrong password and returns the number of attempts left. */
+export async function recordFailure(ctx, user) {
+  const failures = user.failedLogins + 1;
+  const locked = failures >= MAX_FAILURES;
+  await ctx.store.put(C.users, {
+    ...user,
+    failedLogins: locked ? 0 : failures,
+    lockedUntil: locked
+      ? new Date(ctx.now.getTime() + LOCK_MINUTES * 60_000).toISOString()
+      : user.lockedUntil,
+  });
+  return locked ? 0 : MAX_FAILURES - failures;
+}
 
 async function openSession(ctx, user) {
   const token = ctx.deps.crypto.randomHex(32);
@@ -44,30 +67,13 @@ export const authRoutes = [
           new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid username or password'),
         );
       }
-      if (user.lockedUntil && user.lockedUntil > ctx.now.toISOString()) {
-        throw new ApiError(
-          423,
-          'ACCOUNT_TEMPORARILY_LOCKED',
-          'Too many attempts. Try again later.',
-          {
-            details: { lockedUntil: user.lockedUntil },
-          },
-        );
-      }
+      assertNotLocked(ctx, user);
       if (!(await ctx.deps.crypto.verifyPassword(input.password, user.passwordHash))) {
-        const failures = user.failedLogins + 1;
-        const locked = failures >= MAX_FAILURES;
-        await ctx.store.put(C.users, {
-          ...user,
-          failedLogins: locked ? 0 : failures,
-          lockedUntil: locked
-            ? new Date(ctx.now.getTime() + LOCK_MINUTES * 60_000).toISOString()
-            : user.lockedUntil,
-        });
+        const remainingAttempts = await recordFailure(ctx, user);
         await ctx.log('login_failure', user.id);
         return committedFailure(
           new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid username or password', {
-            details: { remainingAttempts: locked ? 0 : MAX_FAILURES - failures },
+            details: { remainingAttempts },
           }),
         );
       }
@@ -151,6 +157,7 @@ export const authRoutes = [
         };
         await ctx.store.put(C.consents, proof);
       }
+      await sendEmail(ctx, user, 'welcome');
       await ctx.log('account_created', user.id);
       return {
         status: 201,
