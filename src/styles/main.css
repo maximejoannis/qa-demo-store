@@ -55,6 +55,7 @@
   --warning: #92400e;
   --error: #b91c1c;
   --sale: #b91c1c;
+  --on-sale: #ffffff;
   --focus: #1e40af;
   --radius: 1rem;
   --radius-small: 0.5rem;
@@ -82,6 +83,7 @@
   --warning: #fbbf24;
   --error: #fca5a5;
   --sale: #fca5a5;
+  --on-sale: #111827;
   --focus: #93c5fd;
   --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.55);
@@ -395,6 +397,14 @@ textarea {
   width: 100%;
   min-width: 0;
 }
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.field__error {
+  color: var(--error);
+  font-size: 0.875rem;
+}
 .check {
   display: inline-flex;
   gap: 0.5rem;
@@ -417,6 +427,7 @@ legend {
 }
 .filters .muted,
 .card .muted,
+.kpi .muted,
 .summary-card .muted {
   color: var(--light-text-on-section);
 }
@@ -485,7 +496,7 @@ legend {
 .badge--sale {
   position: static;
   background: var(--sale);
-  color: #ffffff;
+  color: var(--on-sale);
 }
 .pill {
   display: inline-block;

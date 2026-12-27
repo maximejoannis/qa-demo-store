@@ -1,5 +1,5 @@
 import { ReturnQuoteRequestSchema, ReturnRequestSchema } from '../schemas.js';
-import { quoteReturn } from '../../engine/index.js';
+import { parisDate, quoteReturn } from '../../engine/index.js';
 import { SELLER } from '../catalog-data.js';
 import { orderDto } from '../dto.js';
 import { ApiError } from '../errors.js';
@@ -75,7 +75,11 @@ export const orderRoutes = [
     summary: 'Invoice data (sequential number, VAT breakdown, legal mentions)',
     async handler(ctx, { params }) {
       const order = await ownedOrder(ctx, String(params.id));
-      return ok({ seller: SELLER, issuedAt: order.date.slice(0, 10), order: orderDto(order) });
+      return ok({
+        seller: SELLER,
+        issuedAt: parisDate(new Date(order.date)),
+        order: orderDto(order),
+      });
     },
   },
   {

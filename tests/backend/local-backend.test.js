@@ -78,4 +78,32 @@ describe('LOCAL-BE in-page back-end', () => {
     expect(logout.headers.get('x-session-token')).toBe('');
     expect(await logout.text()).toBe('');
   });
+
+  it('LOCAL-BE-04 two tabs share their data instead of overwriting each other', async () => {
+    const backing = storage();
+    const requests = [];
+    const locks = {
+      request: (name, work) => {
+        requests.push(name);
+        return work();
+      },
+    };
+    const tabs = [createBrowserStore(backing, locks), createBrowserStore(backing, locks)];
+    const put = ({ store }, id) => store.transaction(() => store.put('notes', { id }));
+    const ids = ({ store }) =>
+      store.transaction(async () => (await store.list('notes')).map((note) => note.id));
+    await put(tabs[0], 'a');
+    await put(tabs[1], 'b');
+    expect(await ids(tabs[0])).toEqual(['a', 'b']);
+    expect(await ids(tabs[1])).toEqual(['a', 'b']);
+    expect(new Set(requests)).toEqual(new Set([DB_KEY]));
+
+    // Erased or unreadable data: the tab keeps its own copy, and writes it again.
+    backing.map.delete(DB_KEY);
+    expect(await ids(tabs[0])).toEqual(['a', 'b']);
+    backing.map.set(DB_KEY, '{oops');
+    expect(await ids(tabs[0])).toEqual(['a', 'b']);
+    await put(tabs[0], 'c');
+    expect(await ids(tabs[1])).toEqual(['a', 'b', 'c']);
+  });
 });

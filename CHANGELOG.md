@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.3 — 2026-12-27
+
+Corrige l'écart majeur EC-37 et les 8 écarts moyens EC-06 à EC-13 de `docs/specs/ECARTS_ET_QUESTIONS.md`. Aucun `data-testid`, aucune route et aucun code d'erreur ne change.
+
+### Corrigé
+
+- **EC-37** : dans la commande, un double clic avance d'une seule étape. Il ne valide plus un écran que le client n'a pas vu.
+- **EC-06** : deux onglets partagent les mêmes données et le même panier au lieu de s'écraser.
+- **EC-07** : supprimer un compte efface aussi ses devis et ses clés d'idempotence. La purge nettoie les clés laissées par les anciennes suppressions.
+- **EC-08** : la facture et les avis utilisent la date de Paris, même entre minuit et 2 h.
+- **EC-09** : « Aller au contenu » déplace le focus vers le contenu, sans changer de page.
+- **EC-10** : une adresse mal encodée (`#/%`) affiche « Page introuvable ».
+- **EC-11** : le message nomme les champs à corriger. Chaque champ fautif est marqué, avec son format attendu. L'étape Adresse applique les mêmes règles que l'API.
+- **EC-12** : un message disparaît au changement de page, sauf s'il annonce la nouvelle page.
+- **EC-13** : contrastes d'au moins 4,5:1 pour le badge de promotion (thème sombre) et les textes de la page Fidélité.
+
+### À savoir pour les tests automatisés
+
+- Deux textes changent. « Certains champs sont invalides. » et « Complétez tous les champs obligatoires. » sont maintenant suivis des champs à corriger.
+- Un message lu après un changement de page n'est plus affiché. Vérifiez-le avant de naviguer.
+
 ## 2.0.2 — 2026-12-27
 
 Corrige les 5 écarts majeurs EC-01 à EC-05 de `docs/specs/ECARTS_ET_QUESTIONS.md`. Aucun `data-testid`, aucune route et aucun code d'erreur ne change.

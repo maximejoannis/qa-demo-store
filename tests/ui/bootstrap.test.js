@@ -12,6 +12,14 @@ describe('WEB-BOOT start-up', () => {
     window.location.hash = '#/privacy';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await vi.waitFor(() => expect(root.querySelector('[data-view="privacy"]')).not.toBeNull());
+    window.localStorage.setItem(
+      'qads2:cart',
+      JSON.stringify({ lines: [{ productId: 18, qty: 3 }], updatedAt: app.today() }),
+    );
+    window.dispatchEvent(new StorageEvent('storage', { key: 'qads2:cart' }));
+    await vi.waitFor(() =>
+      expect(root.querySelector('[data-testid="cart-badge"]')?.textContent).toBe('3'),
+    );
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => undefined);

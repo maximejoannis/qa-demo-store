@@ -11,12 +11,18 @@ export const PROTECTED = {
 };
 
 export function parseHash(hash) {
-  const parts = hash
-    .replace(/^#\/?/, '')
-    .replace(/\?.*$/, '')
-    .split('/')
-    .filter(Boolean)
-    .map((part) => decodeURIComponent(part));
+  let parts;
+  try {
+    parts = hash
+      .replace(/^#\/?/, '')
+      .replace(/\?.*$/, '')
+      .split('/')
+      .filter(Boolean)
+      .map((part) => decodeURIComponent(part));
+  } catch {
+    // Malformed address (e.g. `#/%`): "page not found", like any unknown address.
+    parts = ['not-found'];
+  }
   const [name = 'products', ...params] = parts;
   return { name, params };
 }

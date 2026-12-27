@@ -97,7 +97,7 @@ export const catalogRoutes = [
           author,
           rating,
           comment,
-          date: date.slice(0, 10),
+          date: parisDate(new Date(date)),
         })),
         stockAlert: alerts,
       });

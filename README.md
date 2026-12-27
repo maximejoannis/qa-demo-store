@@ -6,10 +6,10 @@
 
 [![CI](https://github.com/maximejoannis/qa-demo-store/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maximejoannis/qa-demo-store/actions/workflows/ci.yml)
 [![Site](https://img.shields.io/website?url=https%3A%2F%2Fmaximejoannis.github.io%2Fqa-demo-store%2F&label=site&up_message=en%20ligne&down_message=hors%20ligne)](https://maximejoannis.github.io/qa-demo-store/)
-[![Version](https://img.shields.io/badge/version-2.0.2-2563eb)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-231%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
+[![Version](https://img.shields.io/badge/version-2.0.3-2563eb)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-240%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
 [![Couverture](https://img.shields.io/badge/couverture-99%2C9%20%25-brightgreen)](#-qualité-et-tests)
-[![Traçabilité](https://img.shields.io/badge/r%C3%A8gles%20m%C3%A9tier-88%2F88%20test%C3%A9es-brightgreen)](docs/tracabilite.md)
+[![Traçabilité](https://img.shields.io/badge/r%C3%A8gles%20m%C3%A9tier-94%2F94%20test%C3%A9es-brightgreen)](docs/tracabilite.md)
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla%20ES%20modules-F7DF1E?logo=javascript&logoColor=black)](src)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](index.html)
@@ -309,18 +309,18 @@ Principes : les montants ne sont **jamais** calculés par l'interface, les champ
 | Suite     | Dossier           |   Tests | Ce qui est vérifié                                                   |
 | --------- | ----------------- | ------: | -------------------------------------------------------------------- |
 | Moteur    | `tests/engine/`   |      76 | Règles de calcul, exemples chiffrés, propriétés (fast-check)         |
-| Back-end  | `tests/backend/`  |      51 | Routes, validation, sessions, défauts volontaires, stockage          |
+| Back-end  | `tests/backend/`  |      55 | Routes, validation, sessions, défauts volontaires, stockage          |
 | Contrat   | `tests/contract/` |      27 | Mêmes réponses sur les 3 adaptateurs (direct, page, HTTP)            |
 | Serveur   | `tests/server/`   |      17 | Cookies, CSRF, CORS, limitation de débit, IDOR, taille des requêtes  |
-| Interface | `tests/ui/`       |      60 | Parcours dans jsdom, accessibilité (axe-core), contrastes, démarrage |
-| **Total** |                   | **231** |                                                                      |
+| Interface | `tests/ui/`       |      65 | Parcours dans jsdom, accessibilité (axe-core), contrastes, démarrage |
+| **Total** |                   | **240** |                                                                      |
 
 | Indicateur                 | Seuil imposé             | Mesuré                        |
 | -------------------------- | ------------------------ | ----------------------------- |
 | Couverture, chaque fichier | ≥ 80 %                   | ✅                            |
 | Couverture du moteur       | ≥ 95 % (branches ≥ 90 %) | ✅                            |
 | Couverture globale         | —                        | 99,9 % lignes · 96 % branches |
-| Règles métier testées      | 100 %                    | 88 / 88                       |
+| Règles métier testées      | 100 %                    | 94 / 94                       |
 
 L'interface est **incluse** dans la mesure de couverture. La CI GitHub Actions lance à chaque push : format, lint, tests avec couverture, contrôle de traçabilité et build. Elle déploie sur GitHub Pages depuis `main`.
 

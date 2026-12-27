@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiClient, ApiProblem } from '../../src/client/api-client.js';
 import { attr, escapeHtml, html, mount, SafeHtml } from '../../src/ui/core/html.js';
 import { href, parseHash } from '../../src/ui/core/router.js';
+import { startApp } from './harness.js';
 import {
   detectLang,
   formatDate,
@@ -186,5 +187,32 @@ describe('WEB-CORE api client', () => {
     }).not.toThrow();
     const none = new Persisted(null);
     expect(none.read('a', 'fallback')).toBe('fallback');
+  });
+
+  it('WEB-NAV-01 a malformed or unknown address shows "page not found"', async () => {
+    expect(parseHash('#/%')).toEqual({ name: 'not-found', params: [] });
+    expect(parseHash('#/products/%E0%A4%A')).toEqual({ name: 'not-found', params: [] });
+    for (const hash of ['#/%', '#/unknown', '#/constructor']) {
+      const h = await startApp({ hash });
+      expect(h.$('view').textContent).toContain('Page introuvable');
+    }
+  });
+  it('WEB-NAV-02 the skip link moves the focus to the content', async () => {
+    const h = await startApp();
+    await h.clickSelector('.skip-link');
+    expect(document.activeElement).toBe(h.root.querySelector('main'));
+    expect(h.location.hash).toBe('#/products');
+    expect(h.$('view').dataset.view).toBe('products');
+  });
+  it('WEB-NAV-03 a message disappears on the next page, unless it announces that page', async () => {
+    const h = await startApp();
+    await h.go('#/products/999');
+    expect(h.message()).toContain("n'existe pas");
+    await h.go('#/cart');
+    expect(h.message()).toBe('');
+    await h.login();
+    expect(h.message()).toContain('Bienvenue');
+    await h.go('#/orders');
+    expect(h.message()).toBe('');
   });
 });

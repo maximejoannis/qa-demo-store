@@ -2,7 +2,7 @@
 
 | Élément                  | Valeur                 |
 | ------------------------ | ---------------------- |
-| Version de l'application | 2.0.2                  |
+| Version de l'application | 2.0.3                  |
 | Commit analysé           | `de8becc` (18/10/2026) |
 | Date                     | 27/12/2026             |
 | Statut                   | Brouillon à valider    |
@@ -72,6 +72,7 @@
 - [8. Catalogue des messages](#8-catalogue-des-messages)
   - [8.1 Erreurs du back-end](#81-erreurs-du-back-end)
   - [8.2 Autres messages, états vides et confirmations](#82-autres-messages-états-vides-et-confirmations)
+  - [8.3 Formats rappelés dans les messages](#83-formats-rappelés-dans-les-messages)
 - [9. RGPD](#9-rgpd)
   - [9.1 Durées de conservation](#91-durées-de-conservation)
   - [9.2 Droits de l'utilisateur](#92-droits-de-lutilisateur)
@@ -714,9 +715,10 @@ Alors la livraison coûte 8,00 € et le total 40,90 €
 | `ENG-VAT-03`   | La TVA de la livraison est répartie selon les taux des articles                                                                                     | `src/engine/quote.js`, `computeQuote`        | [Vérifié] |
 | `ENG-MONEY-01` | Tous les montants sont calculés en centimes entiers. Un demi-centime est arrondi au centime supérieur                                               | `src/engine/money.js`, `divideHalfUp`        | [Vérifié] |
 | `ENG-MONEY-02` | Dans une répartition, les centimes restants vont à la ligne la plus chère : la somme est toujours exacte                                            | `src/engine/money.js`, `allocateProRata`     | [Vérifié] |
-| `ENG-TIME-01`  | Toutes les dates métier sont en heure de Paris (voir EC-08 pour deux exceptions)                                                                    | `src/engine/time.js`, `parisDate`            | [Vérifié] |
+| `ENG-TIME-01`  | Toutes les dates métier sont en heure de Paris                                                                                                      | `src/engine/time.js`, `parisDate`            | [Vérifié] |
 | `API-CHK-01`   | Le back-end calcule le total à partir des produits et des quantités : il n'accepte aucun prix                                                       | `src/backend/services.js`, `quoteFor`        | [Vérifié] |
 | `WEB-CART-01`  | L'interface affiche seulement des montants calculés par le back-end                                                                                 | `src/ui/views/checkout.js`, `cartView`       | [Vérifié] |
+| `WEB-CART-05`  | Un panier modifié dans un onglet est mis à jour dans les autres                                                                                     | `src/ui/app.js`, `storageChanged`            | [Vérifié] |
 
 **Critères d'acceptation**
 
@@ -763,14 +765,14 @@ Alors l'erreur SHIPPING_NOT_AVAILABLE s'affiche
 
 **Parcours alternatifs et erreurs**
 
-| Cas            | Déclencheur                                      | Comportement attendu                                   | Message exact                                                                  | Code d'erreur   |
-| -------------- | ------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------- |
-| Champ manquant | Étape Adresse                                    | Étape bloquée                                          | « Complétez tous les champs obligatoires (code postal de 3 à 12 caractères). » | —               |
-| Devis expiré   | Plus de 15 minutes entre le devis et la commande | Aucune commande. Un nouveau devis s'affiche, à valider | « Le devis a expiré (15 minutes). Vérifiez votre panier puis recommencez. »    | `QUOTE_EXPIRED` |
-| Prix modifié   | Total différent du devis affiché                 | Aucune commande. Le nouveau total s'affiche, à valider | « Les prix ont changé (nouveau total : {total}). Vérifiez votre panier. »      | `PRICE_CHANGED` |
-| Total absent   | Le devis n'avait pas pu être calculé             | Aucune commande. Le total s'affiche, à valider         | « Le total a été recalculé. Vérifiez-le, puis validez la commande. »           | —               |
-| Double clic    | Deux envois de la même commande                  | Une seule commande, confirmation affichée              | « Commande {id} confirmée. »                                                   | —               |
-| Panier vide    | Accès direct                                     | État vide                                              | « Votre panier est vide »                                                      | —               |
+| Cas                        | Déclencheur                                      | Comportement attendu                                   | Message exact                                                               | Code d'erreur   |
+| -------------------------- | ------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------- | --------------- |
+| Champ manquant ou invalide | Étape Adresse                                    | Étape bloquée                                          | « Complétez tous les champs obligatoires. {fields} »                        | —               |
+| Devis expiré               | Plus de 15 minutes entre le devis et la commande | Aucune commande. Un nouveau devis s'affiche, à valider | « Le devis a expiré (15 minutes). Vérifiez votre panier puis recommencez. » | `QUOTE_EXPIRED` |
+| Prix modifié               | Total différent du devis affiché                 | Aucune commande. Le nouveau total s'affiche, à valider | « Les prix ont changé (nouveau total : {total}). Vérifiez votre panier. »   | `PRICE_CHANGED` |
+| Total absent               | Le devis n'avait pas pu être calculé             | Aucune commande. Le total s'affiche, à valider         | « Le total a été recalculé. Vérifiez-le, puis validez la commande. »        | —               |
+| Double clic                | Deux envois de la même commande                  | Une seule commande, confirmation affichée              | « Commande {id} confirmée. »                                                | —               |
+| Panier vide                | Accès direct                                     | État vide                                              | « Votre panier est vide »                                                   | —               |
 
 **Champs**
 
@@ -792,6 +794,7 @@ Alors l'erreur SHIPPING_NOT_AVAILABLE s'affiche
 | `WEB-CHK-03` | Une commande sans article affiche l'état vide. Un devis expiré affiche son message                                                   | `src/ui/views/checkout.js`, `checkoutView`           | [Vérifié] |
 | `WEB-CHK-04` | L'interface commande avec le devis affiché. S'il n'est plus valable, elle affiche le nouveau total et attend une nouvelle validation | `src/ui/app.js`, `placeOrder`                        | [Vérifié] |
 | `WEB-CHK-05` | Envoyer deux fois la commande crée une seule commande                                                                                | `src/ui/app.js`, `refreshQuote`                      | [Vérifié] |
+| `WEB-CHK-06` | Un double clic avance d'une seule étape. Il ne valide pas un écran que le client n'a pas vu                                          | `src/ui/app.js`, `guardDoubleClick`                  | [Vérifié] |
 | `API-CHK-03` | Un devis dure 15 minutes et sert une fois. Rejouer une commande avec la même clé renvoie la commande déjà créée                      | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
 | `API-CHK-04` | Le back-end recalcule le total à la commande et refuse si le montant a changé                                                        | `src/backend/handlers/checkout.js`, `checkoutRoutes` | [Vérifié] |
 | `RG-CMD-01`  | La commande réserve aussitôt le stock et consomme les points choisis                                                                 | `src/backend/services.js`, `createOrder`             | [Vérifié] |
@@ -808,7 +811,8 @@ Et le panier est vide
 # CA-CMD-02 (WEB-CHK-02)
 Étant donné l'étape Adresse
 Quand le code postal contient 2 caractères
-Alors l'étape reste affichée avec le message de champs obligatoires
+Alors l'étape reste affichée et le message indique le format du code postal
+Et le champ est marqué et reçoit le focus
 
 # CA-CMD-03 (API-CHK-03)
 Étant donné un devis créé à 10:00:00
@@ -836,6 +840,13 @@ Alors une seule commande est créée
 Quand j'arrive à l'étape Livraison
 Alors le pays affiché est « Allemagne »
 ```
+
+# CA-CMD-10 (WEB-CHK-06)
+
+Étant donné l'étape Paiement remplie
+Quand je double-clique sur « Continuer »
+Alors l'étape Vérification s'affiche
+Et aucune commande n'est créée
 
 **Sélecteurs de test** : `checkout-step-{id}`, `checkout-address`, `checkout-field-{id}`, `checkout-next`, `checkout-back`, `loyalty-redeem`, `place-order`, `order-confirmation`, `order-number`
 
@@ -1113,7 +1124,7 @@ Alors le retour est accepté le 15 octobre et refusé le 16 octobre
 
 | Cas              | Déclencheur                                                   | Comportement attendu         | Message exact                                                            | Code d'erreur      |
 | ---------------- | ------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------ | ------------------ |
-| Champ invalide   | Mot de passe faible, confirmation différente, e-mail invalide | Compte refusé, saisie gardée | « Certains champs sont invalides. Corrigez-les puis réessayez. »         | `VALIDATION_ERROR` |
+| Champ invalide   | Mot de passe faible, confirmation différente, e-mail invalide | Compte refusé, saisie gardée | « Certains champs sont invalides. {fields} »                             | `VALIDATION_ERROR` |
 | Identifiant pris | Même identifiant, sans tenir compte de la casse               | Compte refusé                | « Cet identifiant existe déjà. Choisissez-en un autre. »                 | `USERNAME_TAKEN`   |
 | E-mail pris      | Même e-mail                                                   | Compte refusé                | « Cet e-mail est déjà utilisé. Connectez-vous ou utilisez-en un autre. » | `EMAIL_TAKEN`      |
 
@@ -1233,7 +1244,7 @@ Alors la session n'est plus valable
 
 | Cas                | Déclencheur                       | Comportement attendu | Message exact                                                            | Code d'erreur      |
 | ------------------ | --------------------------------- | -------------------- | ------------------------------------------------------------------------ | ------------------ |
-| Adresse incomplète | Une partie seulement de l'adresse | Refus                | « Certains champs sont invalides. Corrigez-les puis réessayez. »         | `VALIDATION_ERROR` |
+| Adresse incomplète | Une partie seulement de l'adresse | Refus                | « Certains champs sont invalides. {fields} »                             | `VALIDATION_ERROR` |
 | E-mail pris        | E-mail d'un autre compte          | Refus                | « Cet e-mail est déjà utilisé. Connectez-vous ou utilisez-en un autre. » | `EMAIL_TAKEN`      |
 
 **Champs**
@@ -1401,11 +1412,11 @@ Et redemandé le 2 juillet (182 jours)
 
 **Règles de gestion**
 
-| ID           | Règle                                                                                                                                                                          | Source                                          | Preuve    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | --------- |
-| `API-ACC-03` | L'export contient toutes les données du compte, sans le mot de passe                                                                                                           | `src/backend/handlers/account.js`, `exportData` | [Vérifié] |
-| `API-ACC-04` | Après la suppression, les commandes portent un pseudonyme `deleted-…`. L'adresse de livraison y reste, car elle figure sur la facture. Les avis deviennent « Former customer » | `src/backend/handlers/account.js`, `eraseUser`  | [Vérifié] |
-| `WEB-ACC-04` | La vue permet l'export, le choix de la newsletter et la suppression                                                                                                            | `src/ui/views/account.js`, `myDataView`         | [Vérifié] |
+| ID           | Règle                                                                                                                                                                                                                                                            | Source                                          | Preuve    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------- |
+| `API-ACC-03` | L'export contient toutes les données du compte, sans le mot de passe                                                                                                                                                                                             | `src/backend/handlers/account.js`, `exportData` | [Vérifié] |
+| `API-ACC-04` | Les devis, les clés d'idempotence et les autres données du client sont supprimés. Après la suppression, les commandes portent un pseudonyme `deleted-…`. L'adresse de livraison y reste, car elle figure sur la facture. Les avis deviennent « Former customer » | `src/backend/handlers/account.js`, `eraseUser`  | [Vérifié] |
+| `WEB-ACC-04` | La vue permet l'export, le choix de la newsletter et la suppression                                                                                                                                                                                              | `src/ui/views/account.js`, `myDataView`         | [Vérifié] |
 
 **Critères d'acceptation**
 
@@ -1702,9 +1713,9 @@ Alors le mode sombre est toujours actif
 
 **Parcours alternatifs et erreurs**
 
-| Cas              | Déclencheur      | Comportement attendu | Message exact                                                    | Code d'erreur      |
-| ---------------- | ---------------- | -------------------- | ---------------------------------------------------------------- | ------------------ |
-| Horloge invalide | Date sans fuseau | Réglage ignoré       | « Certains champs sont invalides. Corrigez-les puis réessayez. » | `VALIDATION_ERROR` |
+| Cas              | Déclencheur      | Comportement attendu | Message exact                                | Code d'erreur      |
+| ---------------- | ---------------- | -------------------- | -------------------------------------------- | ------------------ |
+| Horloge invalide | Date sans fuseau | Réglage ignoré       | « Certains champs sont invalides. {fields} » | `VALIDATION_ERROR` |
 
 **Champs**
 
@@ -1888,28 +1899,39 @@ La règle est `ENG-ORD-01` : toute autre transition est refusée.
 
 ## 7. Règles transverses
 
-| ID           | Règle                                                                                                                                           | Source                                         | Preuve            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------- |
-| `RG-CMD-02`  | Une vue a 4 états : chargement, prête, vide, erreur. L'état est dans `data-state`                                                               | `src/ui/app.js`, `navigate`                    | [Vérifié]         |
-| `RG-CMD-03`  | Un message s'affiche en haut de page. Il reste jusqu'au message suivant ou à sa fermeture (voir EC-12)                                          | `src/ui/views/layout.js`, `layout`             | [Vérifié]         |
-| `RG-CMD-04`  | Aucune confirmation n'est demandée pour annuler une commande, purger ou réinitialiser les données. Supprimer son compte demande le mot de passe | `src/ui/app.js`, `onClick`                     | [Lu dans le code] |
-| `RG-CMD-05`  | Après un envoi refusé, la saisie du formulaire est gardée                                                                                       | `src/ui/app.js`, `captureForms`                | [Vérifié]         |
-| `RG-CMD-06`  | À chaque changement de vue, le focus va sur le titre                                                                                            | `src/ui/app.js`, `render`                      | [Vérifié]         |
-| `WEB-SEC-01` | Tout texte affiché est neutralisé : une balise saisie dans un avis s'affiche comme du texte                                                     | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
-| `WEB-SEC-02` | Un nom de produit malveillant dans le stockage reste sans effet                                                                                 | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
-| `SEC-07`     | Consulter, annuler, facturer ou retourner une commande vérifie à qui elle appartient                                                            | `src/backend/handlers/orders.js`, `ownedOrder` | [Vérifié]         |
-| `SEC-08`     | Un champ non prévu est refusé : un client ne peut pas envoyer un prix (exception : EC-23)                                                       | `src/backend/validate.js`, `object`            | [Vérifié]         |
+| ID            | Règle                                                                                                                                           | Source                                         | Preuve            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------- |
+| `RG-CMD-02`   | Une vue a 4 états : chargement, prête, vide, erreur. L'état est dans `data-state`                                                               | `src/ui/app.js`, `navigate`                    | [Vérifié]         |
+| `WEB-NAV-03`  | Un message s'affiche en haut de page. Il disparaît au changement de page, sauf s'il annonce la nouvelle page                                    | `src/ui/app.js`, `say`                         | [Vérifié]         |
+| `WEB-NAV-01`  | Une adresse inconnue ou mal encodée affiche « Page introuvable »                                                                                | `src/ui/core/router.js`, `parseHash`           | [Vérifié]         |
+| `WEB-FORM-01` | Un formulaire refusé nomme les champs à corriger, les marque et place le focus sur le premier                                                   | `src/ui/views/components.js`, `fieldMessages`  | [Vérifié]         |
+| `RG-CMD-04`   | Aucune confirmation n'est demandée pour annuler une commande, purger ou réinitialiser les données. Supprimer son compte demande le mot de passe | `src/ui/app.js`, `onClick`                     | [Lu dans le code] |
+| `RG-CMD-05`   | Après un envoi refusé, la saisie du formulaire est gardée                                                                                       | `src/ui/app.js`, `captureForms`                | [Vérifié]         |
+| `RG-CMD-06`   | À chaque changement de vue, le focus va sur le titre                                                                                            | `src/ui/app.js`, `render`                      | [Vérifié]         |
+| `WEB-SEC-01`  | Tout texte affiché est neutralisé : une balise saisie dans un avis s'affiche comme du texte                                                     | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
+| `WEB-SEC-02`  | Un nom de produit malveillant dans le stockage reste sans effet                                                                                 | `src/ui/core/html.js`, `html`                  | [Vérifié]         |
+| `SEC-07`      | Consulter, annuler, facturer ou retourner une commande vérifie à qui elle appartient                                                            | `src/backend/handlers/orders.js`, `ownedOrder` | [Vérifié]         |
+| `SEC-08`      | Un champ non prévu est refusé : un client ne peut pas envoyer un prix (exception : EC-23)                                                       | `src/backend/validate.js`, `object`            | [Vérifié]         |
 
 ```gherkin
 # CA-CMD-05 (RG-CMD-05)
 Étant donné un formulaire d'inscription rempli avec un mot de passe trop faible
 Quand je l'envoie
-Alors le message d'erreur s'affiche
+Alors le message indique le format attendu du mot de passe
 Et mes champs sont encore remplis
 
 # CA-CMD-06 (SEC-08)
 Quand j'envoie un devis avec un champ "price" à l'API
 Alors la réponse est 400 VALIDATION_ERROR avec le chemin "price"
+
+# CA-CMD-11 (WEB-NAV-01)
+Quand j'ouvre l'adresse "#/%"
+Alors « Page introuvable » s'affiche
+
+# CA-CMD-12 (WEB-NAV-03)
+Étant donné le message « Ce produit n'existe pas ou n'est plus disponible. »
+Quand j'ouvre le panier
+Alors le message a disparu
 ```
 
 ## 8. Catalogue des messages
@@ -1920,7 +1942,8 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
 
 | Clé                                      | Texte                                                                                  | Condition d'affichage                                                               |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `error.VALIDATION_ERROR`                 | Certains champs sont invalides. Corrigez-les puis réessayez.                           | Champ absent, invalide ou inconnu                                                   |
+| `error.VALIDATION_ERROR`                 | Certains champs sont invalides. Corrigez-les puis réessayez.                           | Refus sans champ reconnu                                                            |
+| `error.VALIDATION_FIELDS`                | Certains champs sont invalides. {fields}                                               | Champ absent ou invalide : {fields} donne le format attendu de chaque champ         |
 | `error.BAD_REQUEST`                      | Requête invalide.                                                                      | Corps JSON illisible ou adresse mal encodée                                         |
 | `error.INVALID_PERIOD`                   | La date de début doit précéder la date de fin.                                         | Date de début après la date de fin                                                  |
 | `error.IDEMPOTENCY_KEY_REQUIRED`         | Requête incomplète. Rechargez la page puis réessayez.                                  | En-tête `Idempotency-Key` absent ou invalide (8 à 80 lettres, chiffres, `_` ou `-`) |
@@ -1979,7 +2002,7 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
 | ---------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
 | `cart.invalidQuantity`             | Saisissez une quantité entière entre 0 et 20.                                | Quantité décimale, négative ou au-dessus de 20 |
 | `cart.notEnoughStock`              | Stock insuffisant pour {name}.                                               | Ajout au-dessus du stock ou de 20 unités       |
-| `checkout.missing`                 | Complétez tous les champs obligatoires (code postal de 3 à 12 caractères).   | Étape Adresse incomplète                       |
+| `checkout.missing`                 | Complétez tous les champs obligatoires. {fields}                             | Étape Adresse incomplète                       |
 | `checkout.totalUpdated`            | Le total a été recalculé. Vérifiez-le, puis validez la commande.             | Total absent au moment de commander            |
 | `compare.full`                     | Vous pouvez comparer {max} produits au maximum.                              | Quatrième produit                              |
 | `wishlist.signIn`                  | Connectez-vous pour enregistrer des favoris.                                 | Visiteur qui clique sur ♡                      |
@@ -2022,6 +2045,39 @@ Textes exacts de `src/i18n/fr.json`. Les mots entre accolades sont remplacés pa
 | `admin.purged.done`                | Purge effectuée.                                                             | Purge terminée                                 |
 | `demo.resetDone`                   | Données de démo réinitialisées (scénario {scenario}).                        | Scénario chargé                                |
 | `qa.applied`                       | Réglages QA appliqués.                                                       | Réglage QA appliqué                            |
+
+### 8.3 Formats rappelés dans les messages
+
+Ces textes remplacent `{fields}` et s'affichent aussi sous le champ.
+
+| Clé                             | Texte                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `invalid.required`              | {field} : champ obligatoire.                                                              |
+| `invalid.firstName`             | Prénom : 1 à 60 caractères.                                                               |
+| `invalid.lastName`              | Nom : 1 à 60 caractères.                                                                  |
+| `invalid.email`                 | E-mail : adresse au format nom@exemple.fr.                                                |
+| `invalid.username`              | Identifiant : 3 à 32 caractères (lettres, chiffres, « _ », « . », « - »).                 |
+| `invalid.password`              | Mot de passe : 8 caractères minimum, dont une lettre et un chiffre.                       |
+| `invalid.confirm`               | Confirmation : saisissez le même mot de passe.                                            |
+| `invalid.phone`                 | Téléphone : 6 à 20 chiffres, espaces, points ou tirets.                                   |
+| `invalid.address`               | Adresse : 3 à 120 caractères.                                                             |
+| `invalid.addressParts`          | Adresse : remplissez l'adresse, la ville, le code postal et le pays, ou aucun des quatre. |
+| `invalid.city`                  | Ville : 1 à 60 caractères.                                                                |
+| `invalid.zip`                   | Code postal : 3 à 12 lettres, chiffres, espaces ou tirets.                                |
+| `invalid.country`               | Pays : choisissez un pays de la liste.                                                    |
+| `invalid.comment`               | Commentaire : 3 à 500 caractères.                                                         |
+| `invalid.rating`                | Note : de 1 à 5.                                                                          |
+| `invalid.reason`                | Motif : 500 caractères au maximum.                                                        |
+| `invalid.qty`                   | Quantité : nombre entier de 0 à 20.                                                       |
+| `invalid.card`                  | Numéro de carte : 23 caractères au maximum.                                               |
+| `invalid.couponCode`            | Code promo : 32 caractères au maximum.                                                    |
+| `invalid.loyaltyPointsToRedeem` | Points : nombre entier, 0 ou plus.                                                        |
+| `invalid.search`                | Recherche : 100 caractères au maximum.                                                    |
+| `invalid.price`                 | Prix : de 0,01 € à 100 000 €.                                                             |
+| `invalid.stock`                 | Stock : nombre entier de 0 à 100 000.                                                     |
+| `invalid.from`                  | Du : date obligatoire.                                                                    |
+| `invalid.to`                    | Au : date obligatoire.                                                                    |
+| `invalid.now`                   | Date et heure : format 2026-12-31T23:59:30+01:00.                                         |
 
 ## 9. RGPD
 
@@ -2143,18 +2199,24 @@ Charger un scénario ferme les sessions et vide le panier. L'horloge et la grain
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | ----------------- |
 | `WEB-CONTRACT-01` | Chaque sélecteur déclaré est affiché par au moins une vue, et axe-core ne trouve pas d'erreur sérieuse dans l'environnement de test, contrastes exclus | `tests/ui/contract-a11y.test.js`  | [Vérifié]         |
 | `WEB-CONTRACT-02` | Les 25 sélecteurs de la v1 sont conservés                                                                                                              | `src/ui/testids.js`, `V1_TESTIDS` | [Vérifié]         |
-| `RG-PREF-02`      | Le focus clavier est visible et un lien d'évitement est présent (voir EC-09)                                                                           | `src/styles/main.css`             | [Vérifié]         |
+| `RG-PREF-02`      | Le focus clavier est visible                                                                                                                           | `src/styles/main.css`             | [Vérifié]         |
+| `WEB-NAV-02`      | Le lien « Aller au contenu » place le focus sur le contenu, sans changer de page                                                                       | `src/ui/app.js`, `onClick`        | [Vérifié]         |
 | `RG-PREF-03`      | À 390 px de large, aucune des vues contrôlées ne défile horizontalement (exception à 320 px : EC-26)                                                   | `src/styles/main.css`             | [Vérifié]         |
 | `RG-PREF-04`      | Les animations sont réduites si le système le demande                                                                                                  | `src/styles/main.css`             | [Lu dans le code] |
 | `RG-PREF-05`      | Sans JavaScript, la page affiche « JavaScript est nécessaire pour utiliser cette application de démonstration. »                                       | `index.html`                      | [Lu dans le code] |
 
 Vues contrôlées à 390 et 320 px : boutique, fiche, panier, administration, commandes, politique, profil, mes données et commande.
 
-Le niveau WCAG 2.2 AA annoncé par le README n'est pas établi : trois écarts s'y opposent (EC-09, EC-13, EC-14).
+Le niveau WCAG 2.2 AA annoncé par le README n'est pas établi : l'écart EC-14 s'y oppose, et aucun lecteur d'écran réel n'a été essayé.
 
 ```gherkin
 # CA-PREF-03 (RG-PREF-03)
 Étant donné un écran de 390 px de large
 Quand j'ouvre la boutique, le panier et la commande
 Alors aucun défilement horizontal n'apparaît
+
+# CA-PREF-04 (WEB-NAV-02)
+Étant donné la page Panier
+Quand j'active « Aller au contenu » au clavier
+Alors le focus est sur le contenu et la page Panier reste affichée
 ```

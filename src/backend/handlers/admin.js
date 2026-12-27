@@ -71,6 +71,11 @@ export async function purge(ctx) {
       summary[key] += 1;
     }
   }
+  // Replay keys contain the customer id: useless once the order is deleted or unlinked.
+  for (const entry of await ctx.store.list(C.idempotency)) {
+    const order = await ctx.store.get(C.orders, entry.orderId);
+    if (!order?.userId) await ctx.store.delete(C.idempotency, entry.id);
+  }
   const nowIso = ctx.now.toISOString();
   for (const quote of await ctx.store.list(C.quotes)) {
     if (quote.expiresAt < nowIso) {

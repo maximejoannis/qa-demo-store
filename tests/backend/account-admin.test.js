@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { C } from '../../src/backend/index.js';
 import { directClient, loggedIn, makeDeps, placeOrder, quoteBody } from './harness.js';
 
 describe('API-ACC profile, loyalty and privacy rights', () => {
@@ -297,6 +298,37 @@ describe('API-SYS demo endpoints and meta', () => {
     await start('default');
     await client.request('POST', '/auth/login', { username: 'standard_user', password: 'demo123' });
     expect((await placeOrder(client)).body.id).toBe('ORD-16-000002');
+  });
+  it('API-ACC-04 nothing in the database names a deleted customer any more', async () => {
+    const client = directClient();
+    await client.init();
+    await client.request('POST', '/auth/register', {
+      firstName: 'Zoe',
+      lastName: 'Test',
+      email: 'zoe@example.com',
+      username: 'zoe_unique',
+      password: 'secret123',
+      confirm: 'secret123',
+      terms: true,
+    });
+    expect((await placeOrder(client)).status).toBe(201);
+    await client.request('POST', '/quotes', quoteBody());
+    const dump = async () =>
+      JSON.stringify(
+        await Promise.all(Object.values(C).map((name) => client.deps.store.list(name))),
+      );
+    expect(await dump()).toContain('zoe_unique');
+    expect((await client.request('DELETE', '/me', { password: 'secret123' })).status).toBe(204);
+    expect(await dump()).not.toContain('zoe_unique');
+  });
+  it('API-ADM-04 the purge removes replay keys left by deleted accounts and orders', async () => {
+    const admin = await loggedIn('admin_user', 'admin123');
+    const customer = await loggedIn('standard_user', 'demo123', admin.deps);
+    const order = (await placeOrder(customer)).body;
+    const { store } = admin.deps;
+    await store.put('idempotency', { id: 'gone_user:key-0001', orderId: 'ORD-MISSING' });
+    await admin.request('POST', '/admin/privacy/purge');
+    expect((await store.list('idempotency')).map((entry) => entry.orderId)).toEqual([order.id]);
   });
   it('API-SYS-04 reset without body nor previous settings', async () => {
     const client = directClient();

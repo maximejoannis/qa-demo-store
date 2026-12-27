@@ -8,23 +8,48 @@ import { MemoryDocumentStore } from './store.js';
 
 export const DB_KEY = 'qads2:db';
 
+/** Time left to the browser to hand a localStorage write over to the other tabs (about 3 ms). */
+const SHARE_DELAY_MS = 15;
+
 /**
  * Store persisted as one JSON document in localStorage. Falls back to memory only when
  * storage is unavailable or full (private browsing, blocked cookies): the app still works.
+ * Tabs share the same data: each transaction first reads what another tab has written, and
+ * the Web Locks API (when available) runs the transactions of all tabs one at a time.
  * @param {Pick<Storage, 'getItem' | 'setItem'> | null} storage
+ * @param {{ request: (name: string, work: () => Promise<unknown>) => Promise<unknown> } | null} [locks]
  * @returns {{ store: MemoryDocumentStore, persistent: boolean }}
  */
-export function createBrowserStore(storage) {
+export function createBrowserStore(storage, locks = null) {
   /** @type {Record<string, Record<string, string>>} */
   let mirror = {};
   let persistent = storage !== null;
+  /** @type {string | null} Last content read or written by this tab. */
+  let known = null;
+  let written = false;
+  const documents = () =>
+    Object.entries(mirror).map(([collection, docs]) => [
+      collection,
+      Object.entries(docs).map(([id, json]) => ({ id, json })),
+    ]);
   try {
-    const raw = storage?.getItem(DB_KEY);
+    const raw = storage?.getItem(DB_KEY) ?? null;
+    known = raw;
     mirror = raw ? JSON.parse(raw) : {};
   } catch {
     mirror = {};
     persistent = false;
   }
+  /** Answers as soon as `work` is done, but only lets the next tab in once it can see the result. */
+  const lock = (work) =>
+    new Promise((resolve, reject) => {
+      const turn = async () => {
+        written = false;
+        await work().then(resolve, reject);
+        if (written) await new Promise((next) => setTimeout(next, SHARE_DELAY_MS));
+      };
+      locks.request(DB_KEY, turn).catch(reject);
+    });
   const store = new MemoryDocumentStore({
     persist: (changes) => {
       for (const change of changes) {
@@ -34,20 +59,31 @@ export function createBrowserStore(storage) {
       }
       if (persistent) {
         try {
-          storage?.setItem(DB_KEY, JSON.stringify(mirror));
+          const raw = JSON.stringify(mirror);
+          storage?.setItem(DB_KEY, raw);
+          known = raw;
+          written = true;
         } catch {
           persistent = false;
         }
       }
       return Promise.resolve();
     },
+    refresh: () => {
+      if (!persistent) return;
+      try {
+        const raw = storage?.getItem(DB_KEY) ?? null;
+        if (raw === null || raw === known) return;
+        mirror = JSON.parse(raw);
+        known = raw;
+        store.replace(documents());
+      } catch {
+        // Unreadable data: this tab keeps its own copy.
+      }
+    },
+    ...(persistent && locks ? { lock } : {}),
   });
-  for (const [collection, docs] of Object.entries(mirror)) {
-    store.load(
-      collection,
-      Object.entries(docs).map(([id, json]) => ({ id, json })),
-    );
-  }
+  store.replace(documents());
   return { store, persistent };
 }
 
